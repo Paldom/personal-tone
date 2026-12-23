@@ -11,8 +11,8 @@ metadata:
 
 Writes the message the user would have written: right length, right opener and
 sign-off, their vocabulary, their register — then checks it with `voice-check`. Without a
-profile a model writes its own idiolect: generic LLM email runs ~2.7× longer and far more
-formal than human email (Li et al., WebSci '25), and "write like a human" prompting does
+profile a model writes its own idiolect: GPT-4's email replies ran to ~2.7× the words of human
+ones and were far more formal (Li et al., WebSci '25), and "write like a human" prompting does
 not remove model tells (arXiv:2604.14111). With a profile but no discipline it performs a
 caricature: one observed "Quick one:" becomes every opener.
 
@@ -119,7 +119,6 @@ Facts and names only from the brief. The check covers voice heuristics, not corr
   models, arXiv:2608.06589): re-check a known-good draft after an upgrade.
 - Posts need a `post` register: give voice-corpus samples with a `register: post` header
   line; otherwise the picker falls back to the largest register and says so.
-- Headless runs (`claude -p`) do not auto-trigger skills: invoke `/voice-write`.
 
 ## Files
 

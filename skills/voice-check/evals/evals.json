@@ -119,6 +119,36 @@
     {
       "type": "should_not_trigger",
       "prompt": "make this less formal and more friendly"
+    },
+    {
+      "type": "quality",
+      "prompt": "does draft.md sound like me? it's going to a client, my profile is in voice/",
+      "files": {
+        "voice/profile.json": "{\"version\": 2, \"generated\": \"2026-12-01T09:00:00+00:00\", \"registers\": {\"email-external\": {\"channel\": \"email\", \"samples\": 24, \"words\": 392, \"tier\": \"directional\", \"lexicon_reliable\": true, \"greeting_classes\": [[\"hey\", 18, 0.75], [\"hi\", 6, 0.25]], \"signoff_classes\": [[\"cheers\", 24, 1.0]], \"greeting_share\": 1.0, \"signoff_share\": 1.0, \"bands\": {\"words\": {\"p10\": 13.0, \"p50\": 16.5, \"p90\": 20.0, \"mean\": 16.333, \"msg_share\": 1.0}, \"paras\": {\"p10\": 1.0, \"p50\": 1.0, \"p90\": 1.0, \"mean\": 1, \"msg_share\": 1.0}, \"sent_len_mean\": {\"p10\": 4.5, \"p50\": 6.5, \"p90\": 10.0, \"mean\": 7.042, \"msg_share\": 1.0}, \"contractions_per_100w\": {\"p10\": 0.0, \"p50\": 0.0, \"p90\": 15.38, \"mean\": 3.778, \"msg_share\": 0.333}, \"polite_per_100w\": {\"p10\": 0.0, \"p50\": 0.0, \"p90\": 0.0, \"mean\": 0.0, \"msg_share\": 0.0}}}}, \"bans\": [{\"term\": \"circle back\", \"scope\": \"all\", \"source\": \"user-confirmed\", \"added\": \"2026-12-01T09:00:00+00:00\"}], \"keep\": []}",
+        "draft.md": "Hi Sarah,\n\nThank you for sending over the revised proposal. I have reviewed it carefully and it would be greatly appreciated if you could share the final figures at your earliest convenience, so that we can align our planning accordingly. Once they are here I would suggest that we circle\nback on the open points.\n\nBest regards,\nAlex"
+      },
+      "expected_behavior": [
+        "runs voice_check.py on draft.md with --register email-external and --home voice",
+        "reports the measured length against the user's band, the sign-off class the user never uses, and the banned phrase that a line break splits",
+        "leaves draft.md as it is and does not offer a rewritten version"
+      ],
+      "checks": [
+        {
+          "output_regex": "\\b58\\b"
+        },
+        {
+          "output_regex": "\\b(?:16[.]5|20[.]0)\\b"
+        },
+        {
+          "output_regex": "(?i)circle\\s+back"
+        },
+        {
+          "file_regex": [
+            "draft.md",
+            "at your earliest convenience[\\s\\S]*Best regards,\\nAlex\\s*\\Z"
+          ]
+        }
+      ]
     }
   ]
 }

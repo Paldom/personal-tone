@@ -16,7 +16,7 @@ is off. It never rewrites.
 
 ## When to use
 
-- "does this sound like me?", "check / score / verify this draft against my voice",
+- The user asks whether a draft sounds like them, "check / score / verify this draft against my voice",
   "run the voice check", "is this too formal *for me*?"
 - As the gate inside `voice-write`, and in the setup prompt's verification bracket.
 
@@ -64,7 +64,8 @@ is off. It never rewrites.
    - **INCONCLUSIVE**: under 40 words the distribution checks are skipped; bans, length,
      classes and leakage still run, and a ban still FAILs.
    Quoted lines (`>`) in the draft are ignored; bans match as case-folded whole phrases,
-   so ban phrases, not single common words ("best" would hit ordinary prose).
+   whatever the apostrophe style or line breaks, so ban phrases, not single common words
+   ("best" would hit ordinary prose).
 4. Do not fix the draft. Point at what would change the verdict and stop; the user (or
    `voice-write`) edits.
 5. When asked whether the warnings can be trusted, run the self-test and read it out:

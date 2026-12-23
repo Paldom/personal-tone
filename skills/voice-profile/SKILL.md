@@ -11,9 +11,9 @@ metadata:
 
 Produces the canonical `profile.json` (what the other skills read) and a short
 `profile.md` narrative, from `corpus.jsonl`. Numbers first, prose second: the script
-measures, the model explains. Asking a model to *describe* a writing style hallucinates
-differences between near-identical texts; quantitative features plus model
-interpretation holds up (arXiv:2602.23079). Adjective lists ("warm, direct") are also the
+measures, the model explains. A model asked to compare two styles directly kept reporting
+clear differences between equally formal news articles; quantitative features plus model
+interpretation did better (arXiv:2602.23079). Adjective lists ("warm, direct") are also the
 seed of caricature — so this profile stores distributions, classes and bans, not
 personality.
 
@@ -42,7 +42,8 @@ personality.
    present in the corpus, never-candidates, and the WARN lines (provisional registers,
    non-English registers where lexicon features are unreliable).
 2. **Confirm registers.** If two registers should be one (or one split), write a JSON
-   relabel map and re-run the same command with `--registers map.json` added. Registers
+   relabel map (`{"email-internal": "email"}`) and re-run the same command with
+   `--registers map.json` added; later runs and the sibling skills keep using it. Registers
    under 10 samples stay *provisional*: exemplars only, no rules, say so. Samples flagged
    `ai_leftover` by voice-corpus are skipped automatically (`--include-flagged` to measure).
 3. **Confirm bans.** Never-candidates are AI-default phrases *absent* from the user's
@@ -103,7 +104,8 @@ personality.
   closing line ("Best,\nDom"), so sign-off classes are measured on real closings.
 - Sample ids are a hash of the redacted text, so exemplar ids stay valid across rebuilds
   as long as the text is unchanged; a changed sample gets a new id and drops out of
-  `exemplars.json` silently — re-run `--exemplars` after a rebuild.
+  `exemplars.json` silently — re-run `--exemplars` after a rebuild (notes on samples that
+  are still in the corpus are kept).
 - **Refresh**: voices drift over months; `voice-check` warns when the profile is older
   than 180 days. Rebuild from a fresh corpus rather than editing numbers by hand.
 - The profile is an attribution key; keep it in the 0700 home, never commit it.

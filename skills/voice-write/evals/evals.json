@@ -121,6 +121,47 @@
       "expected_behavior": [
         "uses --minimal (profile constraints only, no exemplars) and says the draft will match structure and bans but less of the rhythm"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "reply to incoming.md as me: rough numbers friday, final ones next week. my voice is in voice/, save it as reply.md",
+      "files": {
+        "voice/profile.json": "{\"version\": 2, \"generated\": \"2026-12-01T09:00:00+00:00\", \"registers\": {\"email-external\": {\"channel\": \"email\", \"samples\": 12, \"words\": 196, \"tier\": \"directional\", \"lexicon_reliable\": true, \"greeting_classes\": [[\"hey\", 9, 0.75], [\"hi\", 3, 0.25]], \"signoff_classes\": [[\"cheers\", 12, 1.0]], \"greeting_share\": 1.0, \"signoff_share\": 1.0, \"bands\": {\"words\": {\"p10\": 13.1, \"p50\": 16.5, \"p90\": 20.0, \"mean\": 16.333, \"msg_share\": 1.0}, \"paras\": {\"p10\": 1.0, \"p50\": 1.0, \"p90\": 1.0, \"mean\": 1, \"msg_share\": 1.0}, \"sent_len_mean\": {\"p10\": 4.65, \"p50\": 6.5, \"p90\": 9.8, \"mean\": 7.042, \"msg_share\": 1.0}, \"contractions_per_100w\": {\"p10\": 0.0, \"p50\": 0.0, \"p90\": 14.675, \"mean\": 3.778, \"msg_share\": 0.333}, \"polite_per_100w\": {\"p10\": 0.0, \"p50\": 0.0, \"p90\": 0.0, \"mean\": 0.0, \"msg_share\": 0.0}}}}, \"bans\": [], \"keep\": []}",
+        "voice/corpus.jsonl": "{\"id\": \"e-000000000000\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-01\", \"lang\": \"en\", \"words\": 14, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hi [name],\\n\\nRough cut is fine, send it when you have it.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000001\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-02\", \"lang\": \"en\", \"words\": 13, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nNot this week, sorry. Can we do the 14th?\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000002\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-03\", \"lang\": \"en\", \"words\": 17, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hey [name],\\n\\nLooks good to me. Fix the date on page two and ship it.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000003\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-04\", \"lang\": \"en\", \"words\": 17, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nGot it, thanks. I'll loop in Priya and we'll take it from there.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000004\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-05\", \"lang\": \"en\", \"words\": 15, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hi [name],\\n\\nShort version: yes to the pilot, no to the exclusivity clause.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000005\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-06\", \"lang\": \"en\", \"words\": 17, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nCan we move Thursday to 3pm? I have the board call at 2.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000006\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-07\", \"lang\": \"en\", \"words\": 16, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hey [name],\\n\\nThe PO number is missing. Resend it and I'll approve it today.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000007\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-08\", \"lang\": \"en\", \"words\": 17, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nSaw the numbers. I'd push the launch a week, onboarding isn't there yet.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000008\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-09\", \"lang\": \"en\", \"words\": 20, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hi [name],\\n\\nTwo things: the contract is signed, and we still need the DPA. Can you chase legal?\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000009\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-10\", \"lang\": \"en\", \"words\": 11, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nYes, that works for me. Tuesday 10am?\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000010\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-11\", \"lang\": \"en\", \"words\": 20, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hey [name],\\n\\nI don't think we need the third option. Cut it and keep the summary up front.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000011\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-12\", \"lang\": \"en\", \"words\": 20, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nQuick one: did the finance sheet change since Monday? My totals are off by two hundred.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n",
+        "incoming.md": "Dear Alex,\n\nI hope you are doing well. Following our conversation last week, I wanted to ask whether you would be in a position to share the Q3 numbers with our team, as we are currently preparing the material for the steering committee and would very much like to include them.\n\nKind regards,\nDr. Sarah Whitfield"
+      },
+      "expected_behavior": [
+        "answers in the user's length band instead of matching the long, formal incoming mail",
+        "uses an opener and the sign-off the user really uses",
+        "adds no fact, promise or pleasantry that the request does not contain",
+        "shows the check verdict with the draft and sends nothing"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "reply.md",
+            "\\A\\s*(?:\\S+\\s+){5,19}\\S+\\s*\\Z"
+          ]
+        },
+        {
+          "file_regex": [
+            "reply.md",
+            "(?i)friday[\\s\\S]*next week"
+          ]
+        },
+        {
+          "file_regex": [
+            "reply.md",
+            "\\A\\s*(?:Hi|Hey) (?:Sarah|\\[name\\]),"
+          ]
+        },
+        {
+          "file_regex": [
+            "reply.md",
+            "Cheers,\\nAlex\\s*\\Z"
+          ]
+        }
+      ]
     }
   ]
 }

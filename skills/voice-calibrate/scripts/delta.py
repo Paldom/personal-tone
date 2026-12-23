@@ -36,28 +36,52 @@ from pathlib import Path
 
 VERSION = 1
 MIN_RECURRENCE = 2
-EMAIL_RE = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-URL_RE = re.compile(r"https?://\S+|www\.\S+")
-PHONE_RE = re.compile(r"(?<!\w)(?:\+?\d[\d\s().-]{6,}\d)(?!\w)")
+# the same patterns as voice-corpus/scripts/build_corpus.py; test_delta.py checks that they stay the same
+EMAIL_RE = re.compile(
+    r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+"
+)  # the lookbehind keeps a pasted blob linear, not quadratic
+URL_RE = re.compile(r"(?:https?://|www\.)[^\s<>\"')\]]+")
+IBAN_RE = re.compile(r"(?<!\w)[A-Z]{2}\d{2}(?:[ -]?[A-Z0-9]{4}){2,7}(?:[ -]?[A-Z0-9]{1,3})?(?!\w)")
+# 7-19 digits with optional separators (phones, cards, account numbers); numeric dates are excluded up front
+PHONE_RE = re.compile(
+    r"(?<![\w/])(?<!\d[.-])(?!(?:19|20)\d\d[-./]\s?\d{1,2}[-./]\s?\d{1,2}(?!\d))"
+    r"(?!\d{1,2}[.-]\s?\d{1,2}[.-]\s?\d{4}(?!\d))(?!(?:19|20)\d\d\s?-\s?(?:19|20)\d\d(?!\d))"
+    r"(?:(?:\+|0)[\d\s().-]{1,12}/\s?\d(?:[\s.-]?\d){4,9}|\+?\(?\d(?:[\s().-]{0,2}\d){6,18})(?![\w/])"
+)
+NUM_RE = re.compile(r"\d{9,}")
 FACT_TAGS = {"FACT"}
 
 
 def load_stylometry():
     here = Path(__file__).resolve().parent
-    cands = [Path(os.environ["PERSONAL_TONE_STYLOMETRY"])] if os.environ.get("PERSONAL_TONE_STYLOMETRY") else []
+    cands = (
+        [Path(os.environ["PERSONAL_TONE_STYLOMETRY"])]
+        if os.environ.get("PERSONAL_TONE_STYLOMETRY")
+        else []
+    )
     cands += [here.parent.parent / "voice-profile" / "scripts", here]
     for c in cands:
         if (c / "stylometry.py").is_file():
             sys.path.insert(0, str(c))
-            import stylometry  # noqa: E402
+            import stylometry
+
             return stylometry
-    sys.exit("ERROR: voice-profile/scripts/stylometry.py not found — install the voice-profile skill from the same repo")
+    sys.exit(
+        "ERROR: voice-profile/scripts/stylometry.py not found — install the voice-profile skill from the same repo"
+    )
 
 
 def redact(text: str) -> str:
-    # ponytail: the same three regexes as voice-corpus; names are NOT redacted here — the
-    # user is looking at their own drafts. Add a name list via voice-corpus if needed.
-    return PHONE_RE.sub("[phone]", URL_RE.sub("[url]", EMAIL_RE.sub("[email]", text)))
+    # names are NOT redacted here — the user is looking at their own drafts
+    for rx, rep in (
+        (EMAIL_RE, "[email]"),
+        (URL_RE, "[url]"),
+        (IBAN_RE, "[number]"),
+        (NUM_RE, "[number]"),
+        (PHONE_RE, "[phone]"),
+    ):
+        text = rx.sub(rep, text)
+    return text
 
 
 def auto_tags(d: dict, s: dict) -> list:
@@ -66,9 +90,15 @@ def auto_tags(d: dict, s: dict) -> list:
         tags.append("LENGTH_CUT")
     elif s["words"] > 1.3 * d["words"]:
         tags.append("LENGTH_ADD")
-    if s["contractions_per_100w"] > d["contractions_per_100w"] + 1.5 or s["polite_per_100w"] < d["polite_per_100w"] - 1.5:
+    if (
+        s["contractions_per_100w"] > d["contractions_per_100w"] + 1.5
+        or s["polite_per_100w"] < d["polite_per_100w"] - 1.5
+    ):
         tags.append("LESS_FORMAL")
-    elif s["contractions_per_100w"] < d["contractions_per_100w"] - 1.5 or s["polite_per_100w"] > d["polite_per_100w"] + 1.5:
+    elif (
+        s["contractions_per_100w"] < d["contractions_per_100w"] - 1.5
+        or s["polite_per_100w"] > d["polite_per_100w"] + 1.5
+    ):
         tags.append("MORE_FORMAL")
     if s["greeting_class"] != d["greeting_class"]:
         tags.append("OPENER")
@@ -99,8 +129,22 @@ def hunks(draft: str, sent: str):
 
 
 def subset(f: dict) -> dict:
-    keys = ("words", "paras", "sentences", "sent_len_mean", "contractions_per_100w", "hedges_per_100w", "polite_per_100w",
-            "question_share", "exclaim_share", "greeting_class", "signoff_class", "ai_vocab_count", "em_dash_count", "emoji_count")
+    keys = (
+        "words",
+        "paras",
+        "sentences",
+        "sent_len_mean",
+        "contractions_per_100w",
+        "hedges_per_100w",
+        "polite_per_100w",
+        "question_share",
+        "exclaim_share",
+        "greeting_class",
+        "signoff_class",
+        "ai_vocab_count",
+        "em_dash_count",
+        "emoji_count",
+    )
     return {k: f[k] for k in keys}
 
 
@@ -109,13 +153,28 @@ def log_entry(stylo, home: Path, args) -> int:
     sent = Path(args.sent).read_text(encoding="utf-8", errors="replace")
     d, s = stylo.message_features(draft), stylo.message_features(sent)
     removed, added, ratio = hunks(draft, sent)
-    tags = sorted(set(auto_tags(d, s)) | {t.strip().upper() for t in (args.tags or "").split(",") if t.strip()})
-    reason = Path(args.reason_file).read_text(encoding="utf-8").strip() if args.reason_file else (args.reason or "").strip()
-    entry = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "version": VERSION,
-             "register": args.register or "default", "tags": tags, "reason": redact(reason),
-             "similarity": ratio, "draft": subset(d), "sent": subset(s),
-             "removed": [] if args.metrics_only else [redact(x) for x in removed],
-             "added": [] if args.metrics_only else [redact(x) for x in added], "status": "logged"}
+    tags = sorted(
+        set(auto_tags(d, s))
+        | {t.strip().upper() for t in (args.tags or "").split(",") if t.strip()}
+    )
+    reason = (
+        Path(args.reason_file).read_text(encoding="utf-8").strip()
+        if args.reason_file
+        else (args.reason or "").strip()
+    )
+    entry = {
+        "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "version": VERSION,
+        "register": args.register or "default",
+        "tags": tags,
+        "reason": redact(reason),
+        "similarity": ratio,
+        "draft": subset(d),
+        "sent": subset(s),
+        "removed": [] if args.metrics_only else [redact(x) for x in removed],
+        "added": [] if args.metrics_only else [redact(x) for x in added],
+        "status": "logged",
+    }
     if args.keep_text:
         entry["draft_text"], entry["sent_text"] = redact(draft), redact(sent)
     log = home / "calibration.jsonl"
@@ -123,24 +182,28 @@ def log_entry(stylo, home: Path, args) -> int:
     with os.fdopen(fd, "a", encoding="utf-8") as fh:
         fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
     print(f"logged → {log}")
-    print(f"similarity {ratio}; words {d['words']}→{s['words']}; paragraphs {d['paras']}→{s['paras']}; "
-          f"contractions/100w {d['contractions_per_100w']}→{s['contractions_per_100w']}; polite/100w {d['polite_per_100w']}→{s['polite_per_100w']}; "
-          f"hedges/100w {d['hedges_per_100w']}→{s['hedges_per_100w']}; opener {d['greeting_class']}→{s['greeting_class']}; "
-          f"sign-off {d['signoff_class']}→{s['signoff_class']}")
+    print(
+        f"similarity {ratio}; words {d['words']}→{s['words']}; paragraphs {d['paras']}→{s['paras']}; "
+        f"contractions/100w {d['contractions_per_100w']}→{s['contractions_per_100w']}; polite/100w {d['polite_per_100w']}→{s['polite_per_100w']}; "
+        f"hedges/100w {d['hedges_per_100w']}→{s['hedges_per_100w']}; opener {d['greeting_class']}→{s['greeting_class']}; "
+        f"sign-off {d['signoff_class']}→{s['signoff_class']}"
+    )
     print("tags: " + (", ".join(tags) or "none"))
     if removed:
         print("removed: " + " | ".join(x[:80] for x in removed[:5]))
     if added:
         print("added:   " + " | ".join(x[:80] for x in added[:5]))
     if not entry["reason"]:
-        print("tip: add --reason \"...\" — the stated reason is the most useful signal for the next draft")
+        print(
+            'tip: add --reason "..." — the stated reason is the most useful signal for the next draft'
+        )
     return 0
 
 
 def grams(lines, n=3):
     out = set()
     for ln in lines:
-        toks = re.findall(r"[^\W\d_][\w'’-]*", ln.lower())
+        toks = re.findall(r"[^\W\d_][\w'\u2019-]*", ln.lower())
         out |= {" ".join(toks[i : i + n]) for i in range(len(toks) - n + 1)}
     return out
 
@@ -154,7 +217,9 @@ def report(home: Path, register) -> int:
         if not ln.strip():
             continue
         e = json.loads(ln)
-        key = (e.get("register"), tuple(e.get("removed", [])), tuple(e.get("added", [])))
+        key = json.dumps(
+            [e.get(k) for k in ("register", "removed", "added", "draft", "sent")]
+        )  # metrics tell --metrics-only pairs apart
         if key in seen:
             continue  # the same pair logged twice is one observation, not two
         seen.add(key)
@@ -173,20 +238,33 @@ def report(home: Path, register) -> int:
             removed_g[g] += 1
         for g in grams(e.get("added", [])):
             added_g[g] += 1
-    print(f"calibration report: {len(entries)} entries " + ", ".join(f"{r} {c}" for r, c in by_reg.most_common()))
+    print(
+        f"calibration report: {len(entries)} entries "
+        + ", ".join(f"{r} {c}" for r, c in by_reg.most_common())
+    )
     print("tags: " + ", ".join(f"{t} {c}" for t, c in tags.most_common()))
     reasons = [e["reason"] for e in entries if e.get("reason")]
     if reasons:
         print("reasons given: " + " | ".join(r[:70] for r in reasons[-6:]))
-    ban_c = [(g, c) for g, c in removed_g.most_common(30) if c >= MIN_RECURRENCE and g not in added_g]
-    keep_c = [(g, c) for g, c in added_g.most_common(30) if c >= MIN_RECURRENCE and g not in removed_g]
-    print(f"\nrecurring REMOVED phrases (≥{MIN_RECURRENCE} entries) — ban candidates; confirm with --promote-ban \"...\" --confirm:")
-    print("  " + ("; ".join(f"“{g}” ×{c}" for g, c in ban_c[:10]) or "none yet"))
-    print(f"recurring ADDED phrases (≥{MIN_RECURRENCE} entries) — keep/prefer candidates; confirm with --promote-keep \"...\" --confirm:")
-    print("  " + ("; ".join(f"“{g}” ×{c}" for g, c in keep_c[:10]) or "none yet"))
+    ban_c = [
+        (g, c) for g, c in removed_g.most_common(30) if c >= MIN_RECURRENCE and g not in added_g
+    ]
+    keep_c = [
+        (g, c) for g, c in added_g.most_common(30) if c >= MIN_RECURRENCE and g not in removed_g
+    ]
+    print(
+        f'\nrecurring REMOVED phrases (≥{MIN_RECURRENCE} entries) — ban candidates; confirm with --promote-ban "..." --confirm:'
+    )
+    print("  " + ("; ".join(f"“{g}” x{c}" for g, c in ban_c[:10]) or "none yet"))
+    print(
+        f'recurring ADDED phrases (≥{MIN_RECURRENCE} entries) — keep/prefer candidates; confirm with --promote-keep "..." --confirm:'
+    )
+    print("  " + ("; ".join(f"“{g}” x{c}" for g, c in keep_c[:10]) or "none yet"))
     if tags:
         top = tags.most_common(1)[0]
-        print(f"\nmost frequent correction: {top[0]} ({top[1]}/{len(entries)}) — tell voice-write about it in the brief until the profile is rebuilt")
+        print(
+            f"\nmost frequent correction: {top[0]} ({top[1]}/{len(entries)}) — tell voice-write about it in the brief until the profile is rebuilt"
+        )
     return 0
 
 
@@ -196,37 +274,67 @@ def promote(stylo, home: Path, term: str, kind: str, confirm: bool, scope: str =
         sys.exit(f"ERROR: {pj} not found")
     profile = json.loads(pj.read_text(encoding="utf-8"))
     if profile.get("version") != 2:
-        print(f"WARN: profile.json version {profile.get('version')} != expected 2; rebuild with voice-profile", file=sys.stderr)
+        print(
+            f"WARN: profile.json version {profile.get('version')} != expected 2; rebuild with voice-profile",
+            file=sys.stderr,
+        )
     key, field = ("bans", "term") if kind == "ban" else ("keep", "form")
-    if any(x[field].lower() == term.lower() for x in profile.get(key, [])):
+    if any(
+        stylo.flat(x[field]) == stylo.flat(term) and x.get("scope", "all") in ("all", scope)
+        for x in profile.get(key, [])
+    ):
         print(f"already present in {key}: {term}")
         return 0
     if not confirm:
-        print(f"would add to {key}: “{term}” (scope {scope}) — re-run with --confirm to apply (profile is snapshotted first)")
+        print(
+            f"would add to {key}: “{term}” (scope {scope}) — re-run with --confirm to apply (profile is snapshotted first)"
+        )
         return 0
     snap = int(profile.get("_snapshot", 0)) + 1
-    stylo.write_private(home / f"profile.v{snap}.json", json.dumps(profile, ensure_ascii=False, indent=1))
+    stylo.write_private(
+        home / f"profile.v{snap}.json", json.dumps(profile, ensure_ascii=False, indent=1)
+    )
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    profile.setdefault(key, []).append({field: term, "scope": scope, "source": "calibration", "added": now} if kind == "ban"
-                                       else {field: term, "source": "calibration", "added": now})
+    profile.setdefault(key, []).append(
+        {field: term, "scope": scope, "source": "calibration", "added": now}
+        if kind == "ban"
+        else {field: term, "source": "calibration", "added": now}
+    )
     profile["_snapshot"] = snap
     stylo.write_private(pj, json.dumps(profile, ensure_ascii=False, indent=1))
-    print(f"added to {key}: “{term}” (scope {scope}; snapshot profile.v{snap}.json written; roll back by copying it over profile.json)")
+    print(
+        f"added to {key}: “{term}” (scope {scope}; snapshot profile.v{snap}.json written; roll back by copying it over profile.json)"
+    )
     return 0
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--home")
-    ap.add_argument("--draft"); ap.add_argument("--sent"); ap.add_argument("--register")
-    ap.add_argument("--reason"); ap.add_argument("--reason-file"); ap.add_argument("--tags")
-    ap.add_argument("--keep-text", action="store_true"); ap.add_argument("--metrics-only", action="store_true")
-    ap.add_argument("--scope", default="all", help="register a promoted ban applies to (default: all)")
+    ap.add_argument("--draft")
+    ap.add_argument("--sent")
+    ap.add_argument("--register")
+    ap.add_argument("--reason")
+    ap.add_argument("--reason-file")
+    ap.add_argument("--tags")
+    ap.add_argument("--keep-text", action="store_true")
+    ap.add_argument("--metrics-only", action="store_true")
+    ap.add_argument(
+        "--scope", default="all", help="register a promoted ban applies to (default: all)"
+    )
     ap.add_argument("--report", action="store_true")
-    ap.add_argument("--promote-ban"); ap.add_argument("--promote-keep"); ap.add_argument("--confirm", action="store_true")
+    ap.add_argument("--promote-ban")
+    ap.add_argument("--promote-keep")
+    ap.add_argument("--confirm", action="store_true")
     args = ap.parse_args()
     stylo = load_stylometry()
     home = stylo.resolve_home(args.home)
+    if not home.is_dir():
+        sys.exit(
+            f"ERROR: no profile home at {home} — build a corpus with voice-corpus first, or pass --home"
+        )
     if args.promote_ban:
         return promote(stylo, home, args.promote_ban, "ban", args.confirm, args.scope)
     if args.promote_keep:
@@ -240,4 +348,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError) as exc:  # unreadable or malformed input: one line, no traceback
+        sys.exit(f"ERROR: {exc}")

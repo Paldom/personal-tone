@@ -223,6 +223,14 @@ __marimo__/
 .local/*
 !.local/README.md
 
+# Personal voice data and mail exports: never in this repository, whatever folder they were tried in
+.personal-tone/
+*.mbox
+*.eml
+corpus.jsonl
+calibration.jsonl
+!docs/example/home/*.jsonl
+
 # OS / editor
 .DS_Store
 Thumbs.db

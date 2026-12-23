@@ -5,7 +5,8 @@
 [Slack](#slack) · [WhatsApp](#whatsapp) · [Chat-assistant exports](#chat-assistant-exports-claudeai-chatgpt) ·
 [Google Chat, Messages, iMessage](#google-chat-google-messages-imessage) · [Verification status](#verification-status)
 
-Steps quoted from the vendors' help pages on 2026-09-05; items marked *observed* are
+Steps quoted from the vendors' help pages on 2026-09-05; the Google, Microsoft, Apple and Slack
+pages were re-read on 2026-12-23. Items marked *observed* are
 community knowledge the official page does not state. UI wording drifts — if a menu item is
 missing, search the vendor's help for the article title given.
 
@@ -44,7 +45,7 @@ Bulk export is `.pst` (classic and new Outlook for Windows: File → Open & Expo
 Import/Export → "Export to a file" → "Outlook Data File (.pst)" → pick the account or the
 **Sent Items** folder; new Outlook: Settings → Files → Export). Outlook.com has no web-only
 export: "you'll need to use a desktop version of Outlook." Legacy Outlook for Mac exports
-`.olm` (Tools → Export). Caveat from Microsoft: "By default, Outlook is set to download
+`.olm` (Tools → Export); Microsoft ended support for that version in October 2026. Caveat from Microsoft: "By default, Outlook is set to download
 email for the past 1 year" — move the sync slider to All first.
 
 `.pst`/`.olm` are not script inputs. Two documented routes:
@@ -61,15 +62,14 @@ email for the past 1 year" — move the sync slider to All first.
 Official: "Import or export mailboxes in Mail on Mac" (support.apple.com/guide/mail/mlhlp1030).
 Select the account's **Sent** mailbox in the sidebar → Mailbox → **Export Mailbox…** →
 choose a folder. "Mail exports the mailboxes as .mbox packages." *Observed*: the package is a
-folder `Sent.mbox/` containing a file literally named `mbox` — point the script at
-`Sent.mbox/mbox`. Apple Mail imports "Files in mbox format" only; it cannot open `.pst`.
+folder `Sent.mbox/` containing a file literally named `mbox` — point the script at either one. Apple Mail imports "Files in mbox format" only; it cannot open `.pst`.
 
 ## Thunderbird
 
 - Per message: select messages → File → Save As → File (or `Ctrl/Cmd+S`) → `.eml`
   (forum-documented; bulk saves append correspondent and date to the file name).
 - Bulk: install **ImportExportTools NG**
-  (addons.thunderbird.net/addon/ImportExportToolsNG, version 15.0.1 on 2026-09-05, source
+  (addons.thunderbird.net/addon/ImportExportToolsNG, version 15.0.3 on 2026-09-30, source
   github.com/thunderbird/import-export-tools-ng). Right-click the Sent folder →
   ImportExportTools NG → **Export folder** (mbox; the output is a file without an extension —
   rename it `sent.mbox`) or **Export all messages in the folder** → EML. IMAP folders must be
@@ -88,8 +88,10 @@ Slack import and export tools" (204897248).
   (c) a requirement or right under applicable laws."
 - Business+: owners can apply for the self-serve tool covering "all channels and
   conversations, including private channels and direct messages, as needed and permitted
-  by law." Enterprise: custom export by conversation type or **by member**, JSON or TXT.
-- Layout ("How to read Slack data exports", 220556107): `users.json`, `channels.json`,
+  by law." Enterprise: custom export by conversation type or **by member**, JSON or TXT. Choose
+  **JSON**: the script does not read the TXT layout.
+- Layout ("How to read Slack data exports", 220556107): `users.json` (`org_users.json` in
+  Enterprise exports), `channels.json`,
   `groups.json`, `dms.json`, `mpims.json`, then one folder per conversation with
   `YYYY-MM-DD.json` files. Everyone's messages are included: the script keeps only your
   user id (matched from `users.json` via `--me` name or email) and drops join/bot subtypes.
@@ -102,9 +104,10 @@ Android: open the chat → More options → More → **Export chat** → **Witho
 iPhone: open the chat → tap the contact or group name → **Export chat** → Without Media →
 a ZIP (contains `_chat.txt`, *observed*). WhatsApp: "Your chat history can't be re-imported
 because it's a text file." *Observed, not on the official page*: exports are truncated to
-the most recent messages (commonly reported as 40,000 without media), and line formats are
-`[DD/MM/YYYY, HH:MM:SS] Name: text` (iOS) or `DD/MM/YYYY, HH:MM - Name: text` (Android);
-the script accepts both and keeps only lines whose sender matches `--me`. A two-sender
+the most recent messages (commonly reported as 40,000 without media), and lines look like
+`[DATE, HH:MM:SS] Name: text` (iOS) or `DATE, HH:MM - Name: text` (Android), where DATE follows
+the phone's region: `1/5/26`, `05.01.26`, `2026-01-05`, `2026. 01. 05.` and so on. The script
+reads all of these and keeps only lines whose sender matches `--me`. A two-sender
 file becomes `chat-dm`, more senders `chat-group`.
 
 ## Chat-assistant exports (Claude.ai, ChatGPT)

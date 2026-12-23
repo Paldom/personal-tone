@@ -15,9 +15,9 @@ gives — and turns *recurring* corrections into confirmed rules. Two things it 
 to do: change the profile from a single edit, and change it without the user saying yes.
 
 Why: corrections are otherwise lost between sessions; a one-off edit generalised into a
-rule distorts the profile; and stored draft-vs-edit pairs with the user's stated reason
-are the highest-value signal for the next draft (PersonaMail, IUI '26,
-arXiv:2602.17340: reuse of edit-derived strategies cut total drafting time 42 %, n = 16).
+rule distorts the profile; and reusing what a user's earlier edits taught pays off
+(PersonaMail, IUI '26, arXiv:2602.17340: total task time 42 % lower than with a standard
+LLM email tool, n = 16).
 
 ## When to use
 

@@ -10,7 +10,7 @@ metadata:
 # voice-corpus
 
 Turns raw exports into `corpus.jsonl`: one line per message the user actually wrote,
-quoted replies and signatures cut, automated mail and assistant leftovers dropped,
+quoted replies and signatures cut, automated mail dropped, assistant leftovers flagged,
 third-party emails/phones/URLs/names redacted, each sample tagged with a register
 (`email-internal`, `email-external`, `chat-dm`, `chat-group`, `doc`). Everything
 downstream (profile, write, check, calibrate) reads this file.
@@ -40,13 +40,16 @@ else. Practitioner logs put the foreign share of a raw Sent export around half.
 ## Workflow
 
 1. **Collect the inputs.** Ask for, or find, the export files. Supported directly:
-   `.mbox`, `.eml` (files or folders), a Slack export folder (`users.json` + channel
-   folders), WhatsApp `.txt` exports, `.txt`/`.md` files (one sample each, optional
+   `.mbox` (also the folder Apple Mail exports), `.eml` (files or folders), an unzipped
+   Slack JSON export, WhatsApp `.txt` exports in any region's date format, `.txt`/`.md` files (one sample each, optional
    `register:`/`date:` header lines), `.jsonl` with a `text` field. Export paths per
    platform: `references/export-guide.md`.
 2. **Identify the user.** `--me` takes the address or display name exactly as it appears
    in the export (repeatable): addresses match exactly, names as whole words (`ann` does
-   not match "Joann"); an ambiguous Slack identity is an error. Internal domains
+   not match "Joann"). Pass every address the user sends from: once one address is given,
+   mail with the right name but another address is skipped and the address is printed, because
+   it may be a namesake. Show those addresses to the user and add `--me` for the real ones.
+   Two people matching in one chat or Slack export is an error. Internal domains
    (`--internal-domain`) default to the domain of the `--me` address. Names in `--me` are
    never redacted; they are the sign-off. Plain `.txt`/`.md`/`.jsonl` samples have no
    author field: they are the user's by assertion and carry the flag `unattributed`.
@@ -65,8 +68,10 @@ else. Practitioner logs put the foreign share of a raw Sent export around half.
    `--home DIR` (default `$PERSONAL_TONE_HOME`, else `~/.personal-tone`; a project-local
    folder is never picked up implicitly).
 4. **Run for real** (same command without `--dry-run`). Exit 2 means nothing matched
-   `--me` — the most common mistake; copy the From header verbatim. Exit 1 means zero
-   samples survived cleaning; read the drop table.
+   `--me` (the most common mistake; copy the From header verbatim) or that two people did. Exit 1 means zero
+   samples survived cleaning; read the drop table. `unreadable_chat` means a chat log in an
+   unknown format was skipped whole, so nobody else's lines could pass as the user's:
+   convert it to `.jsonl` with only their own messages.
 5. **Report from the script output**, not from the corpus: samples and words per
    register with their coverage tier (`<10 provisional · 10–29 directional · 30–99
    solid · 100+ high` — a sample count, not a statistical confidence), drops by reason,
@@ -93,20 +98,27 @@ Register for email: `email-internal` only when every recipient domain is interna
   But anything an agent later reads into context (profile, exemplars, samples) goes to
   the model provider under its data policy. Never `cat corpus.jsonl` into the chat.
 - A corpus is an attribution key: LLM stylometry re-identifies senders at scale (74 %
-  top-5 on Enron at 174 senders, arXiv:2601.12407) and message corpora leak personality
-  (arXiv:2604.19785). Never commit it; `.gitignore` is a convenience, not access control.
-- Recipient display names and salutation names are replaced by `[name]` by default so
-  opener patterns survive (`hi {name}`) while colleagues' names do not. Subjects get the
+  top-5 on Enron at 174 senders, arXiv:2601.12407), and chat logs can reveal personality
+  traits (shown on ChatGPT logs, arXiv:2604.19785). Never commit it; `.gitignore` is a convenience, not access control.
+- Names of recipients, chat partners and people greeted are replaced by `[name]` by default,
+  so opener patterns survive (`hi {name}`) while colleagues' names do not. Names that are also
+  everyday words (Will, Mark, May) are replaced only in the greeting; in Slack channels only
+  full names and @mentions are. Other people named in the text stay unless they are in
+  `--redact-names FILE`: ask the user for that list. Subjects get the
   same treatment; `source` stores file basenames only.
-- This is best-effort pseudonymisation, not anonymisation: emails, URLs, phone numbers,
-  long digit runs and listed names are replaced; organisations, addresses and
+- This is best-effort pseudonymisation, not anonymisation: emails, URLs, phone, card and
+  bank account numbers (IBAN) and the names above are replaced; organisations, addresses and
   confidential content stay. Review the report and grep the corpus before trusting it.
 
 ## Gotchas
 
-- **Interleaved replies** (the user's answers typed between quoted lines without `>`)
-  are not detected; only top-posted replies are cut cleanly. If the report's word
-  medians look too high for the user, look for this.
+- **Only top-posted replies survive whole.** Everything from the first quoted line on is
+  dropped, so answers typed below or between quotes are lost; and quoted text without a
+  `>` or a known reply header stays in. If the report's word medians look too high for the
+  user, look for the second case.
+- **An "All mail" export also holds drafts and spam.** Messages Gmail labels Spam or Drafts
+  are dropped as `spam_or_draft` (English label names only), because spam often forges the
+  user's own address. Prefer a Sent-only export.
 - **AI-assisted mail poisons extraction.** Samples with high-precision assistant
   leftovers ("Would you like me to…", "Certainly!", "Great question", "As an AI") are kept
   but flagged `ai_leftover`, and `voice-profile` skips flagged samples when measuring; era
@@ -117,9 +129,9 @@ Register for email: `email-internal` only when every recipient domain is interna
   collapses to one sample; variants survive.
 - **Very short messages are dropped** (`--min-words 3`): "ok" and "thanks!" carry no
   voice, but three-word chat replies do and stay.
-- **Slack**: exports from Free/Pro plans contain public channels only; DMs need a
-  Business+ export. WhatsApp: export "without media"; iOS and Android line formats are
-  both handled, day/month is tried before month/day.
+- **Slack**: use the JSON export, not TXT. Free/Pro exports contain public channels only;
+  DMs need Business+ (after Slack approves an application) or Enterprise. WhatsApp: export
+  "without media"; day/month order is read from the file, else pass `--date-order`.
 - Symlinked home directories are refused; the corpus must live in a real private folder.
 
 ## Files

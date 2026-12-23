@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Self-test for delta.py (stdlib only). Run: python3 test_delta.py"""
+
 import json
 import os
 import stat
@@ -24,28 +25,74 @@ EMAILS = [
     "We got the approval, so start on Monday. Send me the first cut of the plan when you have it, and flag anything that needs a decision from my side.",
     "Two things before Thursday. First, the travel line still has the old number, so swap in the one from the finance sheet. Second, can you add a short slide on hiring and one on timing?",
 ]
-CHATS = ["thx! will check after lunch", "on it, give me an hour", "yep, sending now", "can you resend the link?",
-         "no rush, tomorrow is fine", "ha, same here", "ok pushed the fix, try again now", "lunch at one, the usual place?",
-         "running late, start without me", "looks good, ship it", "nope, wrong file, check the other folder", "call in ten? need two minutes"]
-AI_DRAFT = ("Hi Sarah,\n\nI hope this email finds you well. I wanted to reach out regarding the Q3 numbers we discussed. "
-            "It would be greatly appreciated if you could kindly share the finalized figures at your earliest convenience, "
-            "as this will enable us to align our planning accordingly.\n\nPlease do not hesitate to contact me should you "
-            "have any questions. The deck is at https://example.com/q3 and my colleague is sarah@example.com.\n\nBest regards,\nDom Pal")
+CHATS = [
+    "thx! will check after lunch",
+    "on it, give me an hour",
+    "yep, sending now",
+    "can you resend the link?",
+    "no rush, tomorrow is fine",
+    "ha, same here",
+    "ok pushed the fix, try again now",
+    "lunch at one, the usual place?",
+    "running late, start without me",
+    "looks good, ship it",
+    "nope, wrong file, check the other folder",
+    "call in ten? need two minutes",
+]
+AI_DRAFT = (
+    "Hi Sarah,\n\nI hope this email finds you well. I wanted to reach out regarding the Q3 numbers we discussed. "
+    "It would be greatly appreciated if you could kindly share the finalized figures at your earliest convenience, "
+    "as this will enable us to align our planning accordingly.\n\nPlease do not hesitate to contact me should you "
+    "have any questions. The deck is at https://example.com/q3 and my colleague is sarah@example.com.\n\nBest regards,\nDom Example"
+)
 SENT = "Hi Sarah,\n\nCan you send the Q3 numbers by Friday? Rough cut is fine.\n\nThanks,\nDom"
 
 
 def write_corpus(home: Path) -> list:
     rows = []
     for i in range(30):
-        text = f"{'Hey' if i % 5 == 4 else 'Hi'} [name],\n\n{EMAILS[i % 10]}\n\n" + ("Thanks,\nDom", "Best,\nDom", "Dom")[i % 3]
-        rows.append({"id": f"e-{i:02d}", "register": "email-external", "channel": "email", "audience": "external",
-                     "date": f"2026-01-{i + 1:02d}", "lang": "en", "words": len(text.split()), "subject": ("Re: " if i % 2 else "") + "plan",
-                     "is_reply": bool(i % 2), "text": text, "source": "sent.mbox", "to_count": 1, "flags": ["redacted:1"]})
+        text = (
+            f"{'Hey' if i % 5 == 4 else 'Hi'} [name],\n\n{EMAILS[i % 10]}\n\n"
+            + ("Thanks,\nDom", "Best,\nDom", "Dom")[i % 3]
+        )
+        rows.append(
+            {
+                "id": f"e-{i:02d}",
+                "register": "email-external",
+                "channel": "email",
+                "audience": "external",
+                "date": f"2026-01-{i + 1:02d}",
+                "lang": "en",
+                "words": len(text.split()),
+                "subject": ("Re: " if i % 2 else "") + "plan",
+                "is_reply": bool(i % 2),
+                "text": text,
+                "source": "sent.mbox",
+                "to_count": 1,
+                "flags": ["redacted:1"],
+            }
+        )
     for i, text in enumerate(CHATS):
-        rows.append({"id": f"c-{i:02d}", "register": "chat-dm", "channel": "chat", "audience": "internal", "date": f"2026-02-{i + 1:02d}",
-                     "lang": "en", "words": len(text.split()), "subject": None, "is_reply": False, "text": text, "source": "slack.json",
-                     "to_count": 1, "flags": []})
-    (home / "corpus.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+        rows.append(
+            {
+                "id": f"c-{i:02d}",
+                "register": "chat-dm",
+                "channel": "chat",
+                "audience": "internal",
+                "date": f"2026-02-{i + 1:02d}",
+                "lang": "en",
+                "words": len(text.split()),
+                "subject": None,
+                "is_reply": False,
+                "text": text,
+                "source": "slack.json",
+                "to_count": 1,
+                "flags": [],
+            }
+        )
+    (home / "corpus.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
+    )
     return rows
 
 
@@ -72,9 +119,20 @@ class DeltaTest(unittest.TestCase):
         return r
 
     def log_pair(self, *extra):
-        self.delta("--draft", str(self.home / "ai.md"), "--sent", str(self.home / "good.md"), "--register", "email-external",
-                   "--reason", "too formal", *extra)
-        return [json.loads(ln) for ln in self.log.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        self.delta(
+            "--draft",
+            str(self.home / "ai.md"),
+            "--sent",
+            str(self.home / "good.md"),
+            "--register",
+            "email-external",
+            "--reason",
+            "too formal",
+            *extra,
+        )
+        return [
+            json.loads(ln) for ln in self.log.read_text(encoding="utf-8").splitlines() if ln.strip()
+        ]
 
     def profile(self):
         return json.loads((self.home / "profile.json").read_text(encoding="utf-8"))
@@ -109,7 +167,9 @@ class DeltaTest(unittest.TestCase):
         self.assertFalse((self.home / "profile.v1.json").exists())
         self.delta("--promote-ban", "please do not hesitate", "--confirm")
         bans = self.profile()["bans"]
-        self.assertEqual([(b["term"], b["source"]) for b in bans], [("please do not hesitate", "calibration")])
+        self.assertEqual(
+            [(b["term"], b["source"]) for b in bans], [("please do not hesitate", "calibration")]
+        )
         self.assertTrue((self.home / "profile.v1.json").is_file())
         r = self.delta("--promote-ban", "Please Do Not Hesitate", "--confirm")
         self.assertIn("already present", r.stdout)
@@ -120,6 +180,32 @@ class DeltaTest(unittest.TestCase):
             r = run(DELTA, "--home", empty, "--report")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("ERROR", r.stderr)
+
+    def test_metrics_only_pairs_are_not_collapsed(self):
+        self.log_pair("--metrics-only")
+        (self.home / "good.md").write_text(
+            "Hi Sarah,\n\nNumbers by Friday?\n\nDom", encoding="utf-8"
+        )
+        self.log_pair("--metrics-only")
+        self.assertIn("calibration report: 2 entries", self.delta("--report").stdout)
+
+    def test_redaction_matches_voice_corpus(self):
+        sys.path[:0] = [str(HERE), str(HERE.parent.parent / "voice-corpus" / "scripts")]
+        import build_corpus
+        import delta
+
+        for name in ("EMAIL_RE", "URL_RE", "IBAN_RE", "PHONE_RE", "NUM_RE"):
+            self.assertEqual(
+                getattr(delta, name).pattern, getattr(build_corpus, name).pattern, name
+            )
+        self.assertEqual(
+            delta.redact("06-30/123-4567, HU42 1177 3016 1111 1018 0000 0000"), "[phone], [number]"
+        )
+
+    def test_missing_home_is_one_line(self):
+        r = run(DELTA, "--home", str(self.home / "none"), "--draft", "a", "--sent", "b")
+        self.assertEqual(r.returncode, 1)
+        self.assertTrue(r.stderr.startswith("ERROR: no profile home"), r.stderr)
 
 
 if __name__ == "__main__":

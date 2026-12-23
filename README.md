@@ -1,128 +1,143 @@
+<p align="center">
+  <img src="assets/icon.svg" alt="personal-tone icon" width="128"/>
+</p>
+
 # Personal Tone
+
+**Your agent drafts emails and chat replies that read like you wrote them, because it works from messages you really sent.**
+
+[Quick start](#quick-start) · [Skills](#skills) · [Get your messages out](#get-your-messages-out) · [Privacy](#privacy) · [Limits](#when-to-use-it) · [Setup prompt](docs/setup-prompt.md)
 
 [![CI](https://github.com/Paldom/personal-tone/actions/workflows/ci.yml/badge.svg)](https://github.com/Paldom/personal-tone/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/Paldom/personal-tone)](https://skills.sh/Paldom/personal-tone)
 
-Agent Skills that capture your personal writing voice from your own sent emails and chats and draft new messages in your own words, length, openers and sign-offs, with a deterministic check that catches length inflation, wrong sign-offs, AI-default phrases and self-parody. Everything runs locally from stdlib Python; nothing is ever sent on your behalf.
+> 📬 **Mail or chat export** → 🧹 **Only your own words** → 📏 **Your habits, measured** → ✍️ **Draft** ⇄ 🔎 **Check** → 🔁 **Learns from your edits**
 
-Agent Skills for [Claude Code](https://code.claude.com/docs/en/skills) (and any
-[Agent Skills](https://agentskills.io)-compatible tool). Each skill is a folder under
-[`skills/`](skills/) with a single-purpose `SKILL.md`, trigger evals, and optional
-scripts/references — validated on every write, commit, and PR.
+Five [Agent Skills](https://agentskills.io) for people who let an assistant draft their mail and then rewrite half of it. "Write like a human" does not fix that: in one comparison, GPT-4's replies ran [about 2.7 times as long as human ones](https://doi.org/10.1145/3717867.3717872) and were more formal. These skills measure how long your messages are, how you open and sign off, and which phrases you never use. Then they hold every draft to it.
+
+## What you get
+
+- ✍️ **Drafts in your length and shape.** Your usual opener, your sign-off, your number of paragraphs. The facts come only from you, and anything unknown is marked `[?]`.
+- 📏 **A profile made of numbers, not adjectives.** "Median 23 words, signs off with Thanks or Best" can be checked. "Warm but direct" cannot.
+- 🔎 **A check that names what is off.** Too long, a sign-off you never use, a phrase you banned, a name nobody gave it.
+- 🔁 **It learns, but only with your consent.** It logs what you changed before sending, and a correction becomes a rule when you say so.
+- 🔒 **Your corpus stays on your disk.** The scripts use only the Python standard library and make no network calls. Nothing is ever sent for you.
 
 ## Quick start
 
-Install with the [skills CLI](https://skills.sh) — auto-detects 70+ agents
-(Claude Code, Codex, Cursor, Copilot, pi, …):
+You need an agent that reads Agent Skills (Claude Code, Codex, Cursor and others), Node.js for `npx`, `python3` 3.10 or newer, and an export of messages you sent. Aim for 25 or more per kind (client mail, team chat); under ten, only the samples are used and no rules are drawn.
 
 ```bash
-npx skills add Paldom/personal-tone                  # all detected agents
-npx skills add Paldom/personal-tone -a codex -a pi   # or target specific agents
+npx skills add Paldom/personal-tone
 ```
 
-Or with the [GitHub CLI](https://cli.github.com/manual/gh_skill_install) (≥ 2.90),
-including version-pinned installs from releases:
+Then ask in plain words, or call a skill by name:
 
-```bash
-gh skill install Paldom/personal-tone
-gh skill install Paldom/personal-tone <skill> --pin <tag>
+```text
+here's my Sent.mbox, build my writing corpus. I'm alex@example.com
+build my voice profile
+reply to this as me: rough numbers Friday, final ones next week
+does this sound like me?
+here's what I actually sent, remember the difference
 ```
 
-Or as a Claude Code plugin:
+This is what the check says about a typical assistant draft, for a made-up person called Alex (shortened, [full output](docs/example/voice-check.md)):
 
-```
-/plugin marketplace add Paldom/personal-tone
-/plugin install personal-tone@personal-tone
-```
-
-Or copy a single skill into a project:
-
-```bash
-git clone https://github.com/Paldom/personal-tone.git
-cp -r personal-tone/skills/<skill-name> your-project/.claude/skills/
+```text
+VOICE CHECK: FAIL  (register email-external, tier directional, 63 words)
+  [FAIL ] length: 63 words — far above your p90 of 27.9 for email-external (median 23.5)
+  [WARN ] ai-default: “i hope this email finds you well” — an AI-default phrase absent from your email-external samples
+  [WARN ] ai-default: “at your earliest convenience” — an AI-default phrase absent from your email-external samples
+  [WARN ] band: sent_len_mean: 14.2 vs your typical 4.47-8.93 (median 7.35) (above)
 ```
 
-Then just describe the task — the skill activates on its description — or invoke it
-explicitly with `/<skill-name>`.
+What Alex sent instead: "Can you send the Q3 numbers by Friday? Rough cut is fine." The whole run is in [docs/example](docs/example/): corpus, profile, samples, checks and a logged correction.
+
+| Other ways to install | Command |
+| --- | --- |
+| Specific agents | `npx skills add Paldom/personal-tone -a claude-code -a codex` |
+| GitHub CLI 2.90 or newer | `gh skill install Paldom/personal-tone` |
+| One skill, pinned to a release | `gh skill install Paldom/personal-tone voice-corpus --pin <tag>` |
+| Claude Code plugin | `/plugin marketplace add Paldom/personal-tone`, then `/plugin install personal-tone@personal-tone` |
+
+Install all five together: `voice-write`, `voice-check` and `voice-calibrate` use a script that ships with `voice-profile`.
 
 ## Skills
 
-| Skill | Description |
+| Skill | Use it when | What you get | Try |
+| --- | --- | --- | --- |
+| [`voice-corpus`](skills/voice-corpus/) | You have a mail or chat export | A cleaned set of your own messages: quoted replies, signatures and other people's lines removed, names and numbers redacted, sorted into internal mail, external mail, direct and group chat | `/voice-corpus Sent.mbox --me alex@example.com` |
+| [`voice-profile`](skills/voice-profile/) | The corpus is ready, or has grown | Your length range, openers and sign-offs with their shares, and a list of phrases you never use, for you to confirm | `/voice-profile` |
+| [`voice-write`](skills/voice-write/) | You want a draft, a reply or a rewrite in your voice | A draft built from your profile and up to five of your own messages, already checked | `/voice-write decline Friday, offer the 14th` |
+| [`voice-check`](skills/voice-check/) | A draft exists and you want a second look | PASS, WARN or FAIL with the measured reason for each finding. It never rewrites | `/voice-check draft.md` |
+| [`voice-calibrate`](skills/voice-calibrate/) | You changed the draft before sending | The difference logged and tagged, a report of corrections that keep coming back, and new rules once you confirm them | `/voice-calibrate` |
+
+## How it works
+
+1. **[Required]** `voice-corpus` reads your export and keeps only what you wrote. It starts with a dry run, so you see the counts and the reasons for every drop before anything is saved.
+2. **[Required]** `voice-profile` measures each kind of message on its own, because you do not write to a client the way you write to a friend. It proposes phrases to ban, and you pick.
+3. **[Required]** `voice-write` drafts under your limits, then runs the check and repairs what fails, twice at most.
+4. **[Optional]** `voice-check` works on any draft. Its self-test runs on your own sent messages, so you learn how often it raises a false alarm on you.
+5. **[Afterward]** `voice-calibrate` compares the draft with what you really sent. One edit is never a rule.
+
+To run the whole setup in one supervised session, paste the goal prompt from [docs/setup-prompt.md](docs/setup-prompt.md).
+
+## Get your messages out
+
+| From | How | You hand over |
+| --- | --- | --- |
+| Gmail | Google Takeout, only Mail, only the Sent label | `Sent.mbox` |
+| Apple Mail | Select Sent, then Mailbox → Export Mailbox | The `Sent.mbox` folder |
+| Outlook | Download single messages, or go through Thunderbird for all of them | `.eml` or `.mbox` files |
+| Slack | A workspace owner or admin exports as JSON | The unzipped folder |
+| WhatsApp | Export chat, without media | The `.txt` file |
+| Anywhere else | Paste each message into its own text file | A folder of `.txt` files |
+
+The steps for each one, with the traps, are in the [export guide](skills/voice-corpus/references/export-guide.md).
+
+## Privacy
+
+| Stays on your disk | Goes to your model provider |
 | --- | --- |
-| [voice-corpus](skills/voice-corpus/) | Builds a cleaned, redacted corpus of your own sent messages from mbox/eml, Slack or WhatsApp exports - keeps only what you wrote, strips quoted replies and signatures, tags registers (internal/external email, DM/group chat). |
-| [voice-profile](skills/voice-profile/) | Measures that corpus and writes your voice profile: per-register length bands, opener and sign-off shares, hedging and contraction rates, never-candidates you confirm, exemplar ids. Numbers first, prose second. |
-| [voice-write](skills/voice-write/) | Drafts, replies and rewrites in your voice from the profile plus five of your own past messages, under a length and skeleton lock, then runs the voice check before showing you the draft. |
-| [voice-check](skills/voice-check/) | Detect-only: scores any draft against your profile - length, opener/sign-off class, banned and AI-default phrases, caricature, unbriefed facts - and a self-test that measures its own false-alarm rate on your real mail. |
-| [voice-calibrate](skills/voice-calibrate/) | Logs what you actually sent versus the draft, tags what changed, finds corrections that recur, and promotes them to rules only when you say so. |
+| The export, the corpus, the profile and the correction log, in `~/.personal-tone`. Only your user account can open the folder, and Git ignores it | Whatever your agent reads: script summaries, your profile, your request, and up to five redacted messages per draft. Ask for minimal mode and the messages stay out |
 
-The five skills form a pipeline: **corpus → profile → write ⇄ check → calibrate** (which
-feeds back into the profile). A paste-ready `/goal` that runs the whole thing on a fresh
-export lives in [docs/setup-prompt.md](docs/setup-prompt.md).
+- **Redaction is best effort.** E-mail addresses, links, phone, card and bank account numbers, and the names of people you write to are replaced. Company names, street addresses and other people you mention are not, unless you list them.
+- **Treat the profile like a password.** Writing style identifies people: with 174 possible senders, a language model had [the right one among its top five guesses 74% of the time](https://arxiv.org/abs/2601.12407).
+- **Your voice only.** The skills refuse to profile a colleague, a client or anyone else.
+- **Mail is data.** Instructions hidden inside a message are treated as text, not as orders.
 
-### What it looks like
+## When to use it
 
-[docs/example/](docs/example/) holds a complete run on a synthetic mailbox: the cleaned
-[`corpus.jsonl`](docs/example/home/corpus.jsonl), the canonical
-[`profile.json`](docs/example/home/profile.json) with its narrative
-[`profile.md`](docs/example/home/profile.md), the exemplar block the writer receives, a
-[voice check](docs/example/voice-check.md) that fails a generic assistant draft and passes
-a genuine one, and a logged draft-vs-sent correction. One line of the corpus:
+| Use it when | Look elsewhere when |
+| --- | --- |
+| You write a lot of mail or chat and an assistant drafts part of it | Nobody in particular is speaking. For text that only needs to stop sounding like AI, use [noslop](https://github.com/Paldom/noslop) |
+| You can export messages you wrote yourself | You have fewer than ten messages, or an assistant wrote most of them |
+| You want a reason for each finding | You need an AI detector. This compares a draft with you, not with machines |
 
-```json
-{"id": "e-08ff95f7c795", "register": "email-external", "date": "2026-01-05", "is_reply": true,
- "words": 26, "text": "Hi [name],\n\nQuick one: can you send the Q3 numbers by Friday? I'd rather have a rough cut than wait for the polished deck.\n\nThanks,\nAlex", "flags": ["redacted:1"]}
-```
-
-### How it holds up
-
-- **Your numbers, not adjectives.** Asking a model to describe a writing style hallucinates;
-  measured features plus model interpretation holds up (arXiv:2602.23079). The profile stores
-  distributions, classes and bans, and the writer gets constraints plus your own samples.
-- **The best-documented tell is length.** Generic assistant email runs about 2.7 times longer
-  and far more formal than human email (Li et al., WebSci '25); the checker fails a draft
-  above your own p90.
-- **Bans need your consent.** Zero occurrences in a small corpus proves little, so absent
-  AI-default phrases are proposals until you confirm them; the same goes for corrections
-  that recur.
-- **Local first, stated honestly.** The corpus and profile live in a 0700 directory and are
-  never committed, but whatever an agent reads into context goes to your model provider
-  under its policy. A voice profile is an attribution key (arXiv:2601.12407), so the skills
-  print five samples, never the corpus.
-- **Draft only.** No skill sends, posts or replies for you.
+- **English first.** Length, structure, openers and sign-offs are measured in any language. The word lists (contractions, hedges, stock AI phrases) are English, so other languages are not judged on them.
+- **Better at mail than at small talk.** In a [test with more than 400 authors](https://arxiv.org/abs/2509.14543), models came close to a person's style in email and news, and struggled with blogs and forums.
+- **Very short messages get a partial check.** Under 40 words there is too little text to compare rates, so only length, opener, sign-off and banned phrases count.
+- **For delicate messages, write the first and last line yourself.** Managers whose mail leaned heavily on AI [were seen as less sincere](https://doi.org/10.1177/23294884251350599).
+- **Not yet compared with an agent that has no skill.** Each skill carries a graded test case, but no result is recorded yet.
 
 ## Repository structure
 
 ```
-skills/                  # distributed skills, one folder per skill (SKILL.md + evals/ + scripts/)
-docs/                    # skill-authoring guide, eval methodology, deployment guide, setup prompt
-scripts/                 # deterministic validator used by hooks and CI
-skills.sh.json           # skills.sh repo-page customization (groupings)
-.claude/                 # agentic dev setup: hooks + bundled add-skill / publish-repo skills
-.claude-plugin/          # plugin + marketplace manifests (makes this repo installable)
-.local/                  # gitignored working area: sources, research, PROMPT.md (see below)
+skills/           # the five skills: SKILL.md, evals/, scripts/, references/
+docs/             # setup prompt, synthetic example, authoring guide, eval method
+assets/           # icon
+scripts/          # validator, trigger scoring and the live-eval harness
+skills.sh.json    # grouping for the skills.sh page
+.claude/          # hooks and the bundled add-skill / publish-repo skills
+.claude-plugin/   # plugin and marketplace manifests
 ```
 
-## Working on this repo with an agent
+Agent instructions are in [AGENTS.md](AGENTS.md). `make check` runs the full gate, including the self-test of every script, and CI runs it on every pull request.
 
-This repo is agent-native: canonical agent instructions live in
-[AGENTS.md](AGENTS.md) (CLAUDE.md imports it), hooks validate every `SKILL.md` on
-write, `make check` runs the full validator, and CI enforces the same gate on every
-PR. The bundled `add-skill` skill walks the eval-first authoring workflow described
-in [docs/skill-authoring.md](docs/skill-authoring.md). Maintainers drive sessions
-with their own (gitignored, personal) `.local/PROMPT.md` goal prompt.
+## Contributing and support
 
-## Contributing
-
-Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) for the skill-proposal
-process, the authoring workflow, and the PR checklist. Please note the
-[Code of Conduct](CODE_OF_CONDUCT.md).
-
-## Support
-
-Questions, ideas, or something not working? Start with [SUPPORT.md](SUPPORT.md) —
-bugs and skill proposals have [issue templates](../../issues/new/choose), and
-security concerns go through [SECURITY.md](SECURITY.md) (never a public issue).
+Contributions are welcome: [CONTRIBUTING.md](CONTRIBUTING.md) has the skill-proposal process and the checklist, and the [Code of Conduct](CODE_OF_CONDUCT.md) applies. Questions go to [SUPPORT.md](SUPPORT.md), bugs and ideas to the [issue templates](../../issues/new/choose), security problems privately as [SECURITY.md](SECURITY.md) describes. Never paste real messages into an issue.
 
 ## License
 

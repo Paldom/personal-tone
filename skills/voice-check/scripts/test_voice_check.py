@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Golden-set self-test for voice_check.py (stdlib only). Run: python3 test_voice_check.py"""
+
 import json
 import subprocess
 import sys
@@ -23,27 +24,73 @@ EMAILS = [
     "We got the approval, so start on Monday. Send me the first cut of the plan when you have it, and flag anything that needs a decision from my side.",
     "Two things before Thursday. First, the travel line still has the old number, so swap in the one from the finance sheet. Second, can you add a short slide on hiring and one on timing?",
 ]
-CHATS = ["thx! will check after lunch", "on it, give me an hour", "yep, sending now", "can you resend the link?",
-         "no rush, tomorrow is fine", "ha, same here", "ok pushed the fix, try again now", "lunch at one, the usual place?",
-         "running late, start without me", "looks good, ship it", "nope, wrong file, check the other folder", "call in ten? need two minutes"]
-AI_DRAFT = ("Hi Sarah,\n\nI hope this email finds you well. I wanted to reach out regarding the Q3 numbers we discussed. "
-            "It would be greatly appreciated if you could kindly share the finalized figures at your earliest convenience, "
-            "as this will enable us to align our planning accordingly.\n\nPlease do not hesitate to contact me should you "
-            "have any questions.\n\nBest regards,\nDom Pal")
+CHATS = [
+    "thx! will check after lunch",
+    "on it, give me an hour",
+    "yep, sending now",
+    "can you resend the link?",
+    "no rush, tomorrow is fine",
+    "ha, same here",
+    "ok pushed the fix, try again now",
+    "lunch at one, the usual place?",
+    "running late, start without me",
+    "looks good, ship it",
+    "nope, wrong file, check the other folder",
+    "call in ten? need two minutes",
+]
+AI_DRAFT = (
+    "Hi Sarah,\n\nI hope this email finds you well. I wanted to reach out regarding the Q3 numbers we discussed. "
+    "It would be greatly appreciated if you could kindly share the finalized figures at your earliest convenience, "
+    "as this will enable us to align our planning accordingly.\n\nPlease do not hesitate to contact me should you "
+    "have any questions.\n\nBest regards,\nDom Example"
+)
 
 
 def write_corpus(home: Path) -> list:
     rows = []
     for i in range(30):
-        text = f"{'Hey' if i % 5 == 4 else 'Hi'} [name],\n\n{EMAILS[i % 10]}\n\n" + ("Thanks,\nDom", "Best,\nDom", "Dom")[i % 3]
-        rows.append({"id": f"e-{i:02d}", "register": "email-external", "channel": "email", "audience": "external",
-                     "date": f"2026-01-{i + 1:02d}", "lang": "en", "words": len(text.split()), "subject": ("Re: " if i % 2 else "") + "plan",
-                     "is_reply": bool(i % 2), "text": text, "source": "sent.mbox", "to_count": 1, "flags": ["redacted:1"]})
+        text = (
+            f"{'Hey' if i % 5 == 4 else 'Hi'} [name],\n\n{EMAILS[i % 10]}\n\n"
+            + ("Thanks,\nDom", "Best,\nDom", "Dom")[i % 3]
+        )
+        rows.append(
+            {
+                "id": f"e-{i:02d}",
+                "register": "email-external",
+                "channel": "email",
+                "audience": "external",
+                "date": f"2026-01-{i + 1:02d}",
+                "lang": "en",
+                "words": len(text.split()),
+                "subject": ("Re: " if i % 2 else "") + "plan",
+                "is_reply": bool(i % 2),
+                "text": text,
+                "source": "sent.mbox",
+                "to_count": 1,
+                "flags": ["redacted:1"],
+            }
+        )
     for i, text in enumerate(CHATS):
-        rows.append({"id": f"c-{i:02d}", "register": "chat-dm", "channel": "chat", "audience": "internal", "date": f"2026-02-{i + 1:02d}",
-                     "lang": "en", "words": len(text.split()), "subject": None, "is_reply": False, "text": text, "source": "slack.json",
-                     "to_count": 1, "flags": []})
-    (home / "corpus.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+        rows.append(
+            {
+                "id": f"c-{i:02d}",
+                "register": "chat-dm",
+                "channel": "chat",
+                "audience": "internal",
+                "date": f"2026-02-{i + 1:02d}",
+                "lang": "en",
+                "words": len(text.split()),
+                "subject": None,
+                "is_reply": False,
+                "text": text,
+                "source": "slack.json",
+                "to_count": 1,
+                "flags": [],
+            }
+        )
+    (home / "corpus.jsonl").write_text(
+        "\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8"
+    )
     return rows
 
 
@@ -82,7 +129,9 @@ class VoiceCheckTest(unittest.TestCase):
         code, res = self.check(AI_DRAFT, "--register", "email-external")
         self.assertEqual((res["verdict"], code), ("FAIL", 1))
         self.assertTrue(self.flags(res, "length", "fail"))
-        self.assertTrue(self.flags(res, "signoff", "warn"))  # n=30: never-seen class warns (FAIL needs 60); verdict still FAIL via length
+        self.assertTrue(
+            self.flags(res, "signoff", "warn")
+        )  # n=30: never-seen class warns (FAIL needs 60); verdict still FAIL via length
         self.assertGreaterEqual(len(self.flags(res, "ai-default", "warn")), 2)
         self.assertFalse(self.flags(res, "ban", "fail"))
 
@@ -91,25 +140,41 @@ class VoiceCheckTest(unittest.TestCase):
         r = run(STYLO, "--home", str(self.home), "--bans", str(self.home / "bans.txt"))
         self.assertEqual(r.returncode, 0, r.stderr)
         _, res = self.check(AI_DRAFT, "--register", "email-external")
-        self.assertEqual([f["term"] for f in self.flags(res, "ban", "fail")], ["i hope this email finds you well"])
+        self.assertEqual(
+            [f["term"] for f in self.flags(res, "ban", "fail")],
+            ["i hope this email finds you well"],
+        )
 
     def test_caricature_draft(self):
-        draft = ("Hi Sarah,\n\nQuick one: the deck is done.\n\nQuick one: the budget line is fixed.\n\n"
-                 "Quick one: can you send the numbers by Friday?\n\nThanks,\nDom")
+        draft = (
+            "Hi Sarah,\n\nQuick one: the deck is done.\n\nQuick one: the budget line is fixed.\n\n"
+            "Quick one: can you send the numbers by Friday?\n\nThanks,\nDom"
+        )
         _, res = self.check(draft, "--register", "email-external")
         self.assertEqual(res["verdict"], "FAIL")
         self.assertTrue(self.flags(res, "structure", "fail"))
         self.assertTrue(self.flags(res, "caricature", "warn"))
 
     def test_wrong_register_opener(self):
-        _, res = self.check("Dear Sir,\n\nCan you send the numbers by Friday? Rough cut is fine.\n\nThanks,\nDom", "--register", "email-external")
-        self.assertTrue(self.flags(res, "opener", "warn"))  # n=30 < 60: never-seen class warns; FAIL needs 0 of >= 60
+        _, res = self.check(
+            "Dear Sir,\n\nCan you send the numbers by Friday? Rough cut is fine.\n\nThanks,\nDom",
+            "--register",
+            "email-external",
+        )
+        self.assertTrue(
+            self.flags(res, "opener", "warn")
+        )  # n=30 < 60: never-seen class warns; FAIL needs 0 of >= 60
 
     def test_brief_unbriefed_identifiers(self):
         brief = self.home / "brief.md"
         brief.write_text("Ask Sarah to send the Q3 numbers by Friday; a rough cut is fine.")
-        _, res = self.check("Hi Sarah,\n\nCan you loop Marcus in before March 12? Rough cut is fine.\n\nThanks,\nDom",
-                            "--register", "email-external", "--brief", str(brief))
+        _, res = self.check(
+            "Hi Sarah,\n\nCan you loop Marcus in before March 12? Rough cut is fine.\n\nThanks,\nDom",
+            "--register",
+            "email-external",
+            "--brief",
+            str(brief),
+        )
         ids = {f["identifier"] for f in self.flags(res, "unbriefed", "warn")}
         self.assertTrue({"Marcus", "March 12"} <= ids, ids)
         self.assertNotIn("Dom", ids)  # the user's own sign-off name is never "unbriefed"
@@ -120,7 +185,13 @@ class VoiceCheckTest(unittest.TestCase):
         picks = self.home / "picks.json"
         picks.write_text(r.stdout)
         ex = json.loads(r.stdout)["exemplars"][0]
-        _, res = self.check(ex["text"].replace("[name]", "Sarah"), "--register", "email-external", "--exemplars", str(picks))
+        _, res = self.check(
+            ex["text"].replace("[name]", "Sarah"),
+            "--register",
+            "email-external",
+            "--exemplars",
+            str(picks),
+        )
         self.assertIn(ex["id"], [f["sample"] for f in self.flags(res, "exemplar-copy", "warn")])
 
     def test_unknown_register_falls_back(self):
@@ -133,6 +204,52 @@ class VoiceCheckTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("selftest over", r.stdout)
         self.assertRegex(r.stdout, r"FAIL\s+0\s+\(0%\)")
+
+    def test_bans_survive_typography_and_line_wraps(self):
+        (self.home / "bans.txt").write_text(
+            "please don\u2019t hesitate\n—\nhope this finds you well\n", encoding="utf-8"
+        )
+        self.assertEqual(
+            run(STYLO, "--home", str(self.home), "--bans", str(self.home / "bans.txt")).returncode,
+            0,
+        )
+        _, res = self.check(
+            "Hi Sarah,\n\nHope this finds\nyou well. Please don't hesitate to call me—any time.\n\nThanks,\nDom",
+            "--register",
+            "email-external",
+        )
+        self.assertEqual(len(self.flags(res, "ban", "fail")), 3)
+
+    def test_accented_names_are_identifiers(self):
+        brief = self.home / "brief.md"
+        brief.write_text("Ask Sarah for the numbers.")
+        _, res = self.check(
+            "Hi Sarah,\n\nCan you send the numbers to Zoltán and Łukasz too?\n\nThanks,\nDom",
+            "--register",
+            "email-external",
+            "--brief",
+            str(brief),
+        )
+        self.assertEqual(
+            {f["identifier"] for f in self.flags(res, "unbriefed", "warn")}, {"Zoltán", "Łukasz"}
+        )
+
+    def test_malformed_profile_is_exit_2(self):
+        (self.home / "profile.json").write_text(
+            '{"version": 2, "registers": {"email-external": {"bands": []}}}'
+        )
+        (self.home / "draft.md").write_text("hello")
+        self.assertEqual(
+            run(
+                CHECK,
+                str(self.home / "draft.md"),
+                "--home",
+                str(self.home),
+                "--register",
+                "email-external",
+            ).returncode,
+            2,
+        )
 
 
 if __name__ == "__main__":

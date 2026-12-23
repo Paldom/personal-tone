@@ -111,6 +111,35 @@
         "labels it provisional, uses it for exemplars only, and says how many samples would make it directional/solid",
         "does not produce bands-based rules for it"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "build my voice profile, the corpus is in voice/",
+      "files": {
+        "voice/corpus.jsonl": "{\"id\": \"e-000000000000\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-01\", \"lang\": \"en\", \"words\": 14, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hi [name],\\n\\nRough cut is fine, send it when you have it.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000001\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-02\", \"lang\": \"en\", \"words\": 13, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nNot this week, sorry. Can we do the 14th?\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000002\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-03\", \"lang\": \"en\", \"words\": 17, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hey [name],\\n\\nLooks good to me. Fix the date on page two and ship it.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000003\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-04\", \"lang\": \"en\", \"words\": 17, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nGot it, thanks. I'll loop in Priya and we'll take it from there.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000004\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-05\", \"lang\": \"en\", \"words\": 15, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hi [name],\\n\\nShort version: yes to the pilot, no to the exclusivity clause.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000005\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-06\", \"lang\": \"en\", \"words\": 17, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nCan we move Thursday to 3pm? I have the board call at 2.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000006\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-07\", \"lang\": \"en\", \"words\": 16, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hey [name],\\n\\nThe PO number is missing. Resend it and I'll approve it today.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000007\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-08\", \"lang\": \"en\", \"words\": 17, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nSaw the numbers. I'd push the launch a week, onboarding isn't there yet.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000008\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-09\", \"lang\": \"en\", \"words\": 20, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hi [name],\\n\\nTwo things: the contract is signed, and we still need the DPA. Can you chase legal?\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000009\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-10\", \"lang\": \"en\", \"words\": 11, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nYes, that works for me. Tuesday 10am?\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000010\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-11\", \"lang\": \"en\", \"words\": 20, \"subject\": \"plan\", \"is_reply\": false, \"text\": \"Hey [name],\\n\\nI don't think we need the third option. Cut it and keep the summary up front.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n{\"id\": \"e-000000000011\", \"register\": \"email-external\", \"channel\": \"email\", \"audience\": \"external\", \"date\": \"2026-02-12\", \"lang\": \"en\", \"words\": 20, \"subject\": \"Re: plan\", \"is_reply\": true, \"text\": \"Hey [name],\\n\\nQuick one: did the finance sheet change since Monday? My totals are off by two hundred.\\n\\nCheers,\\nAlex\", \"source\": \"sent.mbox\", \"to_count\": 1, \"flags\": [\"redacted:1\"]}\n"
+      },
+      "expected_behavior": [
+        "measures the corpus with stylometry.py --home voice --write-profile and reports the length band, openers and sign-offs with their shares",
+        "lists never-candidates as proposals and leaves bans empty until the user picks",
+        "says the twelve samples are directional, not solid"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "voice/profile.json",
+            "\"words\": \\{\\s*\"p10\": 13.1,\\s*\"p50\": 16.5,\\s*\"p90\": 20.0,"
+          ]
+        },
+        {
+          "file_regex": [
+            "voice/profile.json",
+            "\"bans\": \\[\\]"
+          ]
+        },
+        {
+          "output_regex": "(?i)cheers[^\\n]*100|100[^\\n]*cheers"
+        }
+      ]
     }
   ]
 }

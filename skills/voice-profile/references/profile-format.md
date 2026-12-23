@@ -33,7 +33,7 @@ Never edit numbers by hand — rebuild from the corpus. `bans` and `keep` surviv
   "all": { "...same shape, whole corpus..." },
   "bans": [{"term": "i hope this email finds you well", "scope": "all", "source": "user-confirmed", "added": "..."}],
   "keep": [{"form": "thx", "source": "user-approved", "added": "..."}],
-  "notes": [], "_snapshot": 0
+  "notes": [], "register_map": {}, "_snapshot": 0
 }
 ```
 
@@ -48,6 +48,8 @@ Never edit numbers by hand — rebuild from the corpus. `bans` and `keep` surviv
   checker, never an instruction for the writer.
 - `never_candidates`: AI-default phrases and words *absent* from this register. Proposals.
   `confidence` is `none` below 10 samples, `low` below 25, else `ok`.
+- `register_map`: the relabelling given with `--registers`; every script applies it when it reads
+  the corpus.
 - `lexicon_reliable`: false when fewer than 70 % of the register's samples are English; the
   checker then skips contraction/hedge/politeness/AI-vocabulary bands.
 
@@ -114,25 +116,31 @@ adverb rate, average word length, sentence-length spread, bullet share.
 
 ## Evidence
 
-- Quantitative features + model interpretation beat model-only style description; lexical
-  features carry most signal; qualitative comparison hallucinated differences between
-  near-identical texts — Zhang & Zhang, "Assessing Deanonymization Risks with
+- Quantitative features + model interpretation beat model-only style description. Lexical,
+  syntactic and overall-style features contributed more than readability or semantic ones.
+  Comparing two texts directly, the model kept claiming a clear style difference even between
+  equally formal news articles — Zhang & Zhang, "Assessing Deanonymization Risks with
   Stylometry-Assisted LLM Agent", arXiv:2602.23079 (2026).
 - ~5 in-context samples is the tested default for imitating an author; 2→10 changes little;
   imitation works for email/news, fails for informal forums — Wang et al., "Catch Me If You
   Can? Not Yet", EMNLP 2025 Findings, arXiv:2509.14543.
 - Fine-tuning fidelity: 25 emails ≈ 90 % of max BLEU, saturation by ~75–100 emails (a
   fine-tuning curve, not a stylometric confidence tier) — Panza, arXiv:2407.10994.
-- Structure of a persona profile matters more than volume (+1.91 pp for a schema over raw
-  transcripts on a homogeneous benchmark; no gain on heterogeneous tasks) — Ye, Deng &
-  Candogan, arXiv:2608.20344.
+- A short, structured persona can beat the raw record it was built from: on one pricing survey a
+  small model predicted people's answers better from it than from the full transcript (accuracy
+  0.573 → 0.623 and 0.558 → 0.626 in two waves). Survey answers, not writing style — Deng, Ye &
+  Candogan, arXiv:2608.20344v2 (NeurIPS 2026 workshop; version 1 made a different claim).
 - Separate a bounded behaviour/style track with correction history from capability —
   COLLEAGUE.SKILL, arXiv:2605.31264 (architecture precedent; it claims no fidelity result).
 - A stored profile is an attribution key: 74 % Rank@5 sender identification on Enron at
   174 senders — "De-Anonymization at Scale via Tournament-Style Attribution",
-  arXiv:2601.12407, ACL 2026. Chat corpora leak personality — arXiv:2604.19785.
+  arXiv:2601.12407, ACL 2026. Chat logs can reveal personality traits (shown on ChatGPT logs) —
+  arXiv:2604.19785.
 - Contraction rates differ ~25× across current models (model idiolects) — Rudnicka & Juzek,
   arXiv:2608.06589. Re-check after model upgrades.
+- The AI-default word list is a snapshot of 2023–2025 models and tells change by generation:
+  "delve" fell off sharply in 2025 (Wikipedia, "Signs of AI writing", read 2026-12-23). That is why
+  it only proposes, and the user's own corpus and bans decide.
 - Practitioner failure logs (multiple independent build logs, 2025–2026): caricature from
   majority rules, format conventions mistaken for voice, AI-assisted samples poisoning
   extraction, "never" lists more valuable than "always" lists.

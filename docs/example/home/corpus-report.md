@@ -1,4 +1,4 @@
-# Corpus report — 2026-09-05
+# Corpus report — 2026-12-23
 
 Home: `~/.personal-tone` · samples: 21 · words: 377
 
@@ -7,7 +7,7 @@ Home: `~/.personal-tone` · samples: 21 · words: 377
 | email-external | 13 | 285 | 23 | 2026-01-05 → 2026-02-07 | directional |
 | email-internal | 8 | 92 | 11 | 2026-04-23 → 2026-05-07 | provisional |
 
-Tiers: <10 provisional · 10–29 directional · 30–99 solid · 100+ high
+Tiers: <10 provisional · 10-29 directional · 30-99 solid · 100+ high
 
 ## Dropped
 

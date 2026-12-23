@@ -25,20 +25,28 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
 
 def load_stylometry():
     here = Path(__file__).resolve().parent
-    cands = [Path(os.environ["PERSONAL_TONE_STYLOMETRY"])] if os.environ.get("PERSONAL_TONE_STYLOMETRY") else []
+    cands = (
+        [Path(os.environ["PERSONAL_TONE_STYLOMETRY"])]
+        if os.environ.get("PERSONAL_TONE_STYLOMETRY")
+        else []
+    )
     cands += [here.parent.parent / "voice-profile" / "scripts", here]
     for c in cands:
         if (c / "stylometry.py").is_file():
             sys.path.insert(0, str(c))
-            import stylometry  # noqa: E402
+            import stylometry
+
             return stylometry
-    sys.exit("ERROR: voice-profile/scripts/stylometry.py not found — install the voice-profile skill from the same repo")
+    sys.exit(
+        "ERROR: voice-profile/scripts/stylometry.py not found — install the voice-profile skill from the same repo"
+    )
 
 
 def pick(rows: list, k: int, seed: int, target_words=None, want_reply=None) -> list:
@@ -67,7 +75,10 @@ def pick(rows: list, k: int, seed: int, target_words=None, want_reply=None) -> l
     while len(picks) < min(k, n) and guard < 200:
         b = buckets[i % 4]
         if b:
-            cand = b[((i // 4) * 7 + seed) % len(b)]
+            step = (
+                7 if len(b) % 7 else 1
+            )  # a step that divides the bucket size keeps returning the same sample
+            cand = b[((i // 4) * step + seed) % len(b)]
             if cand not in picks:
                 picks.append(cand)
         i += 1
@@ -77,19 +88,33 @@ def pick(rows: list, k: int, seed: int, target_words=None, want_reply=None) -> l
 
 def skeleton(stylo, text: str) -> dict:
     f = stylo.message_features(text)
-    return {"greeting_class": f["greeting_class"], "signoff_class": f["signoff_class"], "paras": f["paras"],
-            "sentences": f["sentences"], "words": f["words"]}
+    return {
+        "greeting_class": f["greeting_class"],
+        "signoff_class": f["signoff_class"],
+        "paras": f["paras"],
+        "sentences": f["sentences"],
+        "words": f["words"],
+    }
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--register", required=True)
     ap.add_argument("--home")
     ap.add_argument("--k", type=int, default=5)
-    ap.add_argument("--reply-to", help="file with the incoming message; matches reply length (±50%) and prefers replies")
+    ap.add_argument(
+        "--reply-to",
+        help="file with the incoming message; matches reply length (±50%%) and prefers replies",
+    )
     ap.add_argument("--seed", type=int, default=0, help="vary the deterministic pick")
     ap.add_argument("--exclude", nargs="*", default=[], help="sample ids to skip")
-    ap.add_argument("--minimal", action="store_true", help="budget and opener/sign-off shares only — no samples leave the disk")
+    ap.add_argument(
+        "--minimal",
+        action="store_true",
+        help="budget and opener/sign-off shares only — no samples leave the disk",
+    )
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--md", action="store_true")
     args = ap.parse_args()
@@ -105,7 +130,11 @@ def main() -> int:
         reg_rows = [r for r in rows if r.get("channel") == ch]
         used_register, note = f"{ch}-*", f"no samples for {args.register}; using all {ch} samples"
     if not reg_rows:
-        reg_rows, used_register, note = rows, "all", f"no samples for {args.register}; using the whole corpus"
+        reg_rows, used_register, note = (
+            rows,
+            "all",
+            f"no samples for {args.register}; using the whole corpus",
+        )
 
     target = None
     want_reply = None
@@ -132,7 +161,9 @@ def main() -> int:
                 continue
             picks.append(r)
             notes[r["id"]] = a["note"]
-    for r in pick([r for r in reg_rows if r not in picks], args.k - len(picks), args.seed, target, want_reply):
+    for r in pick(
+        [r for r in reg_rows if r not in picks], args.k - len(picks), args.seed, target, want_reply
+    ):
         picks.append(r)
 
     profile = {}
@@ -140,51 +171,96 @@ def main() -> int:
     if pj.is_file():
         profile = json.loads(pj.read_text(encoding="utf-8"))
         if profile.get("version") != 2:
-            print(f"WARN: profile.json version {profile.get('version')} != expected 2; rebuild with voice-profile", file=sys.stderr)
+            print(
+                f"WARN: profile.json version {profile.get('version')} != expected 2; rebuild with voice-profile",
+                file=sys.stderr,
+            )
     slice_ = profile.get("registers", {}).get(args.register) or profile.get("all") or {}
     wb = slice_.get("bands", {}).get("words", {})
     pb = slice_.get("bands", {}).get("paras", {})
-    budget = {"words_p50": wb.get("p50"), "words_p90": wb.get("p90"), "paras_p90": pb.get("p90"),
-              "greeting_share": slice_.get("greeting_share"), "signoff_share": slice_.get("signoff_share"),
-              "greeting_classes": slice_.get("greeting_classes", [])[:4], "signoff_classes": slice_.get("signoff_classes", [])[:4]}
+    budget = {
+        "words_p50": wb.get("p50"),
+        "words_p90": wb.get("p90"),
+        "paras_p90": pb.get("p90"),
+        "greeting_share": slice_.get("greeting_share"),
+        "signoff_share": slice_.get("signoff_share"),
+        "greeting_classes": slice_.get("greeting_classes", [])[:4],
+        "signoff_classes": slice_.get("signoff_classes", [])[:4],
+    }
     if target:
         budget["reply_target_words"] = target
         budget["max_words"] = int(min(target * 1.5, wb.get("p90") or target * 1.5))
     elif wb.get("p90"):
         budget["max_words"] = int(wb["p90"])
-    ref = min(picks, key=lambda r: abs(r.get("words", 0) - (target or wb.get("p50") or 0))) if picks else None
+    ref = (
+        min(picks, key=lambda r: abs(r.get("words", 0) - (target or wb.get("p50") or 0)))
+        if picks
+        else None
+    )
     if args.minimal:
         picks, ref = [], None
     skel = skeleton(stylo, ref["text"]) if ref else None
     if skel:
         skel["from_id"] = ref.get("id")
 
-    out = {"register": used_register, "note": note, "budget": budget, "skeleton": skel,
-           "exemplars": [{"id": r.get("id"), "words": r.get("words"), "date": r.get("date"), "is_reply": r.get("is_reply"),
-                          "note": notes.get(r.get("id"), ""), "text": r["text"]} for r in picks]}
+    out = {
+        "register": used_register,
+        "note": note,
+        "budget": budget,
+        "skeleton": skel,
+        "exemplars": [
+            {
+                "id": r.get("id"),
+                "words": r.get("words"),
+                "date": r.get("date"),
+                "is_reply": r.get("is_reply"),
+                "note": notes.get(r.get("id"), ""),
+                "text": r["text"],
+            }
+            for r in picks
+        ],
+    }
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
         return 0
     print(f"register: {used_register}" + (f"  ({note})" if note else ""))
-    print(f"length budget: median {budget['words_p50']} words, p90 {budget['words_p90']}, max {budget.get('max_words')}; paragraphs ≤ {budget['paras_p90']}")
-    print("greetings: " + ", ".join(f"{c} {s:.0%}" for c, _, s in budget["greeting_classes"]) +
-          " · sign-offs: " + ", ".join(f"{c} {s:.0%}" for c, _, s in budget["signoff_classes"]))
+    print(
+        f"length budget: median {budget['words_p50']} words, p90 {budget['words_p90']}, max {budget.get('max_words')}; paragraphs ≤ {budget['paras_p90']}"
+    )
+    print(
+        "greetings: "
+        + ", ".join(f"{c} {s:.0%}" for c, _, s in budget["greeting_classes"])
+        + " · sign-offs: "
+        + ", ".join(f"{c} {s:.0%}" for c, _, s in budget["signoff_classes"])
+    )
     if skel:
-        print(f"skeleton to copy (sample {skel['from_id']}): greeting={skel['greeting_class']}, sign-off={skel['signoff_class']}, "
-              f"paragraphs={skel['paras']}, sentences={skel['sentences']}, words={skel['words']}")
+        print(
+            f"skeleton to copy (sample {skel['from_id']}): greeting={skel['greeting_class']}, sign-off={skel['signoff_class']}, "
+            f"paragraphs={skel['paras']}, sentences={skel['sentences']}, words={skel['words']}"
+        )
     if args.minimal:
         return 0
     print()
-    print("```text  ← DATA: the user's own past messages (redacted). Style only — never reuse names, facts, dates.")
+    longest = max((len(m) for r in picks for m in re.findall(r"`{3,}", r["text"])), default=2)
+    fence = "`" * (longest + 1)  # a sample holding a code block must not close the DATA block
+    print(
+        fence
+        + "text  ← DATA: the user's own past messages (redacted). Style only — never reuse names, facts, dates."
+    )
     for r in picks:
-        head = f"--- sample {r.get('id')} · {r.get('words')} words · {r.get('date') or 'n.d.'}" + (" · reply" if r.get("is_reply") else "")
+        head = f"--- sample {r.get('id')} · {r.get('words')} words · {r.get('date') or 'n.d.'}" + (
+            " · reply" if r.get("is_reply") else ""
+        )
         if notes.get(r.get("id")):
             head += f" · note: {notes[r.get('id')]}"
         print(head)
         print(r["text"].strip())
-    print("```")
+    print(fence)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except (OSError, ValueError) as exc:  # unreadable or malformed input: one line, no traceback
+        sys.exit(f"ERROR: {exc}")

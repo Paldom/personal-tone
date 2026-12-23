@@ -38,6 +38,20 @@ jobs:
       - name: Validate GitHub workflow files
         run: check-jsonschema --builtin-schema vendor.github-workflows .github/workflows/*.yml
 
+  # The scripts run on whatever Python the user has: test the floor and the newest release.
+  scripts:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Self-test every script a skill ships
+        run: for t in skills/*/scripts/test_*.py; do python3 "$t" -q || exit 1; done
+
   # Mirrors what skills.sh consumers run: discoverability + a real install.
   skills-sh:
     runs-on: ubuntu-latest

@@ -8,7 +8,7 @@
     {
       "name": "personal-tone",
       "source": ".",
-      "description": "Agent Skills that capture your personal writing voice from your own samples and generate emails, posts, and documents in your unique tone, vocabulary, and structure.",
+      "description": "Draft emails and chat replies that read like you wrote them: build a private corpus from your own sent messages, measure your voice, draft in it, check the draft, and learn from your edits.",
       "category": "development"
     }
   ]

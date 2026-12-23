@@ -8,8 +8,8 @@ VOICE CHECK: FAIL  (register email-external, tier directional, 63 words)
   [WARN ] ai-default: “i wanted to reach out” — an AI-default phrase absent from your email-external samples (confidence low)
   [WARN ] ai-default: “please do not hesitate” — an AI-default phrase absent from your email-external samples (confidence low)
   [WARN ] ai-default: “at your earliest convenience” — an AI-default phrase absent from your email-external samples (confidence low)
-  [WARN ] band: sent_len_mean: 14.2 vs your typical 4.47–8.93 (median 7.35) (above)
-  [WARN ] band: polite_per_100w: 10.53 vs your typical 0.0–0.0 (median 0.0) (above)
+  [WARN ] band: sent_len_mean: 14.2 vs your typical 4.47-8.93 (median 7.35) (above)
+  [WARN ] band: polite_per_100w: 10.53 vs your typical 0.0-0.0 (median 0.0) (above)
 exit 1
 ```
 

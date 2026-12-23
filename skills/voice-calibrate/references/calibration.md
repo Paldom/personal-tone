@@ -46,14 +46,13 @@ Auto-detected from the draft→sent metric deltas; the user can add any tag with
 ```
 
 `--keep-text` adds `draft_text` and `sent_text`; `--metrics-only` stores no diff lines.
-Emails, URLs and phone numbers are redacted in every stored field including `reason`; names
-are not — the user is reading their own drafts.
+Emails, URLs, phone, card and bank account numbers are redacted in every stored field including
+`reason`; names are not — the user is reading their own drafts.
 
 ## Evidence
 
-- Stored draft-vs-edit pairs with the user's stated reason, reused as strategies, cut total
-  drafting time by 42 % and articulation time by 58.5 % vs a standard LLM email UI (n = 16,
-  lab study) — Yao et al., PersonaMail, IUI 2026, arXiv:2602.17340. The same paper notes
+- Strategies saved from a user's own edits and reused in later emails cut total task time by 42 %
+  and prompting time by 28.7 % vs a standard LLM email UI (n = 16, lab study) — Yao et al., PersonaMail, IUI 2026, arXiv:2602.17340. The same paper notes
   that such logs form a "social graph of vulnerability" (whom the user softens for) — hence
   local-only, minimal text, 0600.
 - Practitioner rule "a single edit is not a rule; a pattern needs 2+ occurrences; show a

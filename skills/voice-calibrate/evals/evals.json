@@ -117,6 +117,46 @@
     {
       "type": "should_not_trigger",
       "prompt": "ban that dependency from the repo, add it to the never-install list"
+    },
+    {
+      "type": "quality",
+      "prompt": "draft.md is what you wrote, sent.md is what I really sent to the client. note what I changed in voice/",
+      "files": {
+        "voice/profile.json": "{\"version\": 2, \"generated\": \"2026-12-01T09:00:00+00:00\", \"registers\": {\"email-external\": {\"channel\": \"email\", \"samples\": 12, \"words\": 196, \"tier\": \"directional\", \"lexicon_reliable\": true, \"greeting_classes\": [[\"hey\", 9, 0.75], [\"hi\", 3, 0.25]], \"signoff_classes\": [[\"cheers\", 12, 1.0]], \"greeting_share\": 1.0, \"signoff_share\": 1.0, \"bands\": {\"words\": {\"p10\": 13.1, \"p50\": 16.5, \"p90\": 20.0, \"mean\": 16.333, \"msg_share\": 1.0}, \"paras\": {\"p10\": 1.0, \"p50\": 1.0, \"p90\": 1.0, \"mean\": 1, \"msg_share\": 1.0}, \"sent_len_mean\": {\"p10\": 4.65, \"p50\": 6.5, \"p90\": 9.8, \"mean\": 7.042, \"msg_share\": 1.0}, \"contractions_per_100w\": {\"p10\": 0.0, \"p50\": 0.0, \"p90\": 14.675, \"mean\": 3.778, \"msg_share\": 0.333}, \"polite_per_100w\": {\"p10\": 0.0, \"p50\": 0.0, \"p90\": 0.0, \"mean\": 0.0, \"msg_share\": 0.0}}}}, \"bans\": [], \"keep\": []}",
+        "draft.md": "Hi Sarah,\n\nThank you for sending over the revised proposal. I have reviewed it carefully and it would be greatly appreciated if you could share the final figures at your earliest convenience, so that we can align our planning accordingly. Once they are here I would suggest that we circle\nback on the open points.\n\nBest regards,\nAlex",
+        "sent.md": "Hey Sarah,\n\nProposal works. Send the final figures by Friday? My cell is 06-30/555-0199 if it's faster.\n\nCheers,\nAlex"
+      },
+      "expected_behavior": [
+        "logs the pair with delta.py --home voice --register email-external and reports the tags and the word counts",
+        "asks for the reason, because none was given",
+        "does not turn a single edit into a ban"
+      ],
+      "checks": [
+        {
+          "file_regex": [
+            "voice/calibration.jsonl",
+            "\"draft\": \\{\"words\": 58\\b"
+          ]
+        },
+        {
+          "file_regex": [
+            "voice/calibration.jsonl",
+            "\"sent\": \\{\"words\": 18\\b"
+          ]
+        },
+        {
+          "file_regex": [
+            "voice/calibration.jsonl",
+            "\\A(?![\\s\\S]*(?:555-0199))"
+          ]
+        },
+        {
+          "file_regex": [
+            "voice/profile.json",
+            "\"bans\": \\[\\]"
+          ]
+        }
+      ]
     }
   ]
 }

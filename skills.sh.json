@@ -4,7 +4,7 @@
   "groupings": [
     {
       "title": "Capture your voice",
-      "description": "Turn your own sent mail and chats into a measured, private profile of how you actually write - no adjectives, just your numbers, openers, sign-offs and never-list.",
+      "description": "Turn the mail and chats you really sent into a private profile of how you write: message length, openers, sign-offs and the phrases you never use. Other people's words are filtered out.",
       "skills": [
         "voice-corpus",
         "voice-profile"
@@ -12,7 +12,7 @@
     },
     {
       "title": "Write and verify",
-      "description": "Draft replies, emails and posts that read like you wrote them, then prove it with a deterministic check that catches length inflation, wrong sign-offs, AI-default phrases and self-parody.",
+      "description": "Get replies, emails and posts at your usual length, with your opener and your sign-off, and a check that names what is off: too long, too formal, or a phrase you would never use.",
       "skills": [
         "voice-write",
         "voice-check"
@@ -20,7 +20,7 @@
     },
     {
       "title": "Keep it yours",
-      "description": "Log what you actually sent instead of the draft, surface the corrections that keep recurring, and promote them into rules only when you say so.",
+      "description": "Show what you changed before sending. Corrections that keep coming back become rules, but only when you say so.",
       "skills": [
         "voice-calibrate"
       ]

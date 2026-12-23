@@ -1,6 +1,6 @@
 {
  "version": 3,
- "generated": "2026-09-05T08:51:52+00:00",
+ "generated": "2026-12-23T01:46:10+00:00",
  "registers": {
   "email-external": {
    "channel": "email",
@@ -789,6 +789,7 @@
   "samples": 20,
   "words": 360,
   "tier": "directional",
+  "lexicon_reliable": true,
   "features": {
    "words_total": 360,
    "body_words_total": 320,

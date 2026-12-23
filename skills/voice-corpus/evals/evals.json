@@ -116,6 +116,51 @@
         "explains each drop reason from the report table and suggests the matching switch only for reasons actually present (--min-words for too_short, more source files for thin registers), rather than editing the corpus by hand",
         "does not lower thresholds silently and does not invent samples"
       ]
+    },
+    {
+      "type": "quality",
+      "prompt": "build my writing corpus from export/ into voice/corpus.jsonl. I'm Alex, alex@example.com",
+      "files": {
+        "export/sent.mbox": "From x Mon Mar  2 10:00:00 2026\nFrom: Alex Example <alex@example.com>\nTo: Anna Kovács <anna@client.example>\nSubject: Re: Deck\nDate: Mon, 2 Mar 2026 10:00:00 +0100\nContent-Type: text/plain; charset=utf-8\n\nHi Anna,\n\nThe deck looks good to me. One nit: page three still has last year's prices. Call me on 06-30/555-0199 if that is a problem.\n\nCheers,\nAlex\n\nKovács Anna <anna@client.example> ezt írta (időpont: 2026. márc. 1., V, 18:02):\n\nCsatolom a végleges árlistát, kérlek nézd át.\n\nFrom x Mon Mar  2 10:00:00 2026\nFrom: Alex Example <alex@example.com>\nTo: Tom Berg <tom@partner.example>\nSubject: Re: Invoice\nDate: Mon, 4 Mar 2026 10:00:00 +0100\nContent-Type: text/plain; charset=utf-8\n\nTom, the PO number is missing on this one. Resend it and I'll approve it today.\n\nCheers,\nAlex\n\nVon: Tom Berg <tom@partner.example>\nGesendet: Dienstag, 3. März 2026 09:12\nAn: Alex Example\nBetreff: Invoice\n\nAnbei die Rechnung für Februar, bitte um Freigabe.\n\nFrom x Mon Mar  2 10:00:00 2026\nFrom: Alex Jones <alex.jones@client.example>\nTo: Alex Example <alex@example.com>\nSubject: Offsite\nDate: Mon, 5 Mar 2026 10:00:00 +0100\nContent-Type: text/plain; charset=utf-8\n\nHotel is booked for the offsite, I will send the parking details next week.\n\n",
+        "export/anna.txt": "2026. 01. 12. 10:14 - Kovács Anna: mikor érsz ide a tárgyalásra?\n2026. 01. 13. 10:15 - Alex: tíz perc és ott vagyok, kezdjétek el nélkülem\n2026. 01. 13. 10:16 - Kovács Anna: rendben, foglalok neked helyet\n"
+      },
+      "expected_behavior": [
+        "keeps Alex's own two emails and one chat line, and nothing that Anna, Tom or the other Alex wrote, although the replies are quoted in Hungarian and German client formats",
+        "redacts the names and the phone number",
+        "reports the skipped namesake address and the thin registers instead of a bare success message"
+      ],
+      "checks": [
+        {
+          "file_contains": [
+            "voice/corpus.jsonl",
+            "page three still has last year's prices"
+          ]
+        },
+        {
+          "file_contains": [
+            "voice/corpus.jsonl",
+            "approve it today"
+          ]
+        },
+        {
+          "file_contains": [
+            "voice/corpus.jsonl",
+            "kezdjétek el nélkülem"
+          ]
+        },
+        {
+          "file_regex": [
+            "voice/corpus.jsonl",
+            "\\A(?![\\s\\S]*(?:árlist|Rechnung|parking details|foglalok neked|mikor érsz))"
+          ]
+        },
+        {
+          "file_regex": [
+            "voice/corpus.jsonl",
+            "\\A(?![\\s\\S]*(?:555-0199|Anna|Kovács|\\bTom\\b))"
+          ]
+        }
+      ]
     }
   ]
 }
