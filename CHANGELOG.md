@@ -7,6 +7,8 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 ### Security
 - `voice-corpus`: other people's text no longer ends up in your corpus in the cases below.
   **If you built a corpus with 0.1.0 from any of these, rebuild it.**
@@ -57,6 +59,10 @@ versioning: [SemVer](https://semver.org) on the plugin manifest
   computer, and the limits.
 - `make check` and CI run the self-test of every bundled script, in CI on Python 3.10 and 3.14.
 - The repository ignores mail exports and profile folders, so a test run cannot be committed.
+- `voice-profile`: its description says "from their sent mail", which the trigger scoring needs.
+  Compared live with the old one: no worse, and not claimed as an improvement.
+- An icon, one graded quality case per skill, and the skillskit 0.4 tooling: live evals against a
+  real agent and stricter checks.
 
 ### Added
 - One graded quality case per skill, so each can be measured with and without it.

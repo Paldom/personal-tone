@@ -1,7 +1,7 @@
 {
   "name": "personal-tone",
   "description": "Draft emails and chat replies that read like you wrote them: build a private corpus from your own sent messages, measure your voice, draft in it, check the draft, and learn from your edits.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Paldom",
     "url": "https://github.com/Paldom"

@@ -58,7 +58,7 @@ What Alex sent instead: "Can you send the Q3 numbers by Friday? Rough cut is fin
 | --- | --- |
 | Specific agents | `npx skills add Paldom/personal-tone -a claude-code -a codex` |
 | GitHub CLI 2.90 or newer | `gh skill install Paldom/personal-tone` |
-| One skill, pinned to a release | `gh skill install Paldom/personal-tone voice-corpus --pin <tag>` |
+| One skill, pinned to a release | `gh skill install Paldom/personal-tone voice-corpus --pin v0.2.0` |
 | Claude Code plugin | `/plugin marketplace add Paldom/personal-tone`, then `/plugin install personal-tone@personal-tone` |
 
 Install all five together: `voice-write`, `voice-check` and `voice-calibrate` use a script that ships with `voice-profile`.

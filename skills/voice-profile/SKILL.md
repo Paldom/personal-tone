@@ -1,6 +1,6 @@
 ---
 name: voice-profile
-description: Measures a corpus of the user's own messages and writes their writing-voice profile - per-register length bands, opener and sign-off shares, never-candidates, exemplar ids. Use when the user asks to analyze, extract, learn, measure, or document their own writing style or voice, or to build or rebuild their voice profile. Not for cleaning exports, drafting, scoring a draft, or logging corrections.
+description: Measures a corpus of the user's own messages and writes their writing-voice profile - per-register length bands, opener and sign-off shares, never-candidates, exemplar ids. Use when the user asks to analyze, extract, learn, measure, or document their own writing style or voice from their sent mail, or to build or rebuild their voice profile. Not for cleaning exports, drafting, scoring a draft, or logging corrections.
 license: MIT
 argument-hint: "[--home DIR]"
 metadata:
